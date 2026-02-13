@@ -1,7 +1,7 @@
 
 "use client"
 
-import React, { useState } from 'react';
+import React from 'react';
 import { useParams } from 'next/navigation';
 import DashboardLayout from '@/components/layout/DashboardLayout';
 import { Button } from '@/components/ui/button';
@@ -12,37 +12,55 @@ import {
   Lock, 
   CheckCircle, 
   Play, 
-  ChevronRight, 
   Brain, 
   Trophy,
   ArrowLeft,
-  Sparkles
+  Sparkles,
+  Loader2
 } from 'lucide-react';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
-
-const COURSE_MAP = {
-  'math-101': {
-    title: 'Calculus Adventures',
-    topics: [
-      { id: 't1', name: 'Limits & Continuity', status: 'completed' },
-      { id: 't2', name: 'Differentiation Rules', status: 'active' },
-      { id: 't3', name: 'Applications of Derivatives', status: 'locked' },
-      { id: 't4', name: 'Integration Theory', status: 'locked' },
-      { id: 't5', name: 'Transcendental Functions', status: 'locked' },
-    ]
-  }
-};
+import { useDoc, useMemoFirebase, useFirestore } from '@/firebase';
+import { doc } from 'firebase/firestore';
 
 export default function CourseDetail() {
   const params = useParams();
   const courseId = params.courseId as string;
-  const course = COURSE_MAP[courseId as keyof typeof COURSE_MAP] || COURSE_MAP['math-101'];
+  const db = useFirestore();
+
+  const courseRef = useMemoFirebase(() => {
+    if (!db || !courseId) return null;
+    return doc(db, 'organizations', 'default-org', 'courses', courseId);
+  }, [db, courseId]);
+
+  const { data: course, isLoading } = useDoc(courseRef);
+
+  // Mock topics for the skill map (since we haven't nested topics in Firestore yet)
+  const mockTopics = [
+    { id: 't1', name: 'Foundations & Basics', status: 'completed' },
+    { id: 't2', name: 'Core Principles', status: 'active' },
+    { id: 't3', name: 'Advanced Applications', status: 'locked' },
+    { id: 't4', name: 'Expert Techniques', status: 'locked' },
+    { id: 't5', name: 'Final Mastery Challenge', status: 'locked' },
+  ];
+
+  if (isLoading) {
+    return (
+      <DashboardLayout>
+        <div className="flex flex-col items-center justify-center min-h-[60vh] gap-4">
+          <Loader2 className="size-12 animate-spin text-primary opacity-20" />
+          <p className="font-bold text-muted-foreground">Preparing your journey...</p>
+        </div>
+      </DashboardLayout>
+    );
+  }
+
+  const courseTitle = course?.name || 'Exploring Journey';
 
   return (
     <DashboardLayout>
       <div className="max-w-5xl mx-auto space-y-10">
-        <Link href="/courses" className="flex items-center gap-2 text-muted-foreground hover:text-primary transition-colors font-bold text-sm">
+        <Link href="/courses" className="flex items-center gap-2 text-muted-foreground hover:text-primary transition-colors font-bold text-sm w-fit">
           <ArrowLeft className="size-4" /> Back to Journeys
         </Link>
 
@@ -50,7 +68,7 @@ export default function CourseDetail() {
           <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6">
             <div className="space-y-4">
               <Badge variant="outline" className="border-primary text-primary font-bold">COURSE IN PROGRESS</Badge>
-              <h1 className="text-4xl font-black tracking-tight">{course.title}</h1>
+              <h1 className="text-4xl font-black tracking-tight">{courseTitle}</h1>
               <div className="flex items-center gap-6 text-sm">
                 <div className="flex items-center gap-2 font-bold">
                   <Trophy className="size-4 text-accent" />
@@ -63,7 +81,7 @@ export default function CourseDetail() {
               </div>
             </div>
             <Button size="lg" className="bg-primary hover:bg-primary/90 rounded-full h-14 px-8 font-black text-lg shadow-xl shadow-primary/20">
-              Resume: Power Rule <Play className="ml-2 size-4 fill-current" />
+              Resume Journey <Play className="ml-2 size-4 fill-current" />
             </Button>
           </div>
           <div className="space-y-2">
@@ -100,12 +118,10 @@ export default function CourseDetail() {
             </div>
           </div>
 
-          {/* Map Nodes */}
           <div className="relative flex flex-col items-center gap-12 py-12">
-            {/* Connecting Line */}
             <div className="absolute inset-y-0 left-1/2 w-1 bg-muted -translate-x-1/2" />
             
-            {course.topics.map((topic, i) => (
+            {mockTopics.map((topic, i) => (
               <div key={topic.id} className="relative flex items-center group w-full max-w-sm">
                 <div className={cn(
                   "relative z-10 size-16 rounded-full flex items-center justify-center border-4 shadow-lg transition-all duration-500 group-hover:scale-110",
@@ -145,11 +161,11 @@ export default function CourseDetail() {
             <div className="space-y-2 flex-1">
               <h3 className="text-xl font-bold">AI Path Adjustment</h3>
               <p className="text-muted-foreground">
-                "Alex, you mastered <span className="text-primary font-bold">Limits</span> faster than 95% of students! I've skipped the introductory differentiation drills and moved you straight to <span className="text-primary font-bold">Derivative Applications</span>. Great work!"
+                Our AI suggests skipping basic drills if you've already demonstrated high proficiency in previous modules.
               </p>
             </div>
             <Button variant="outline" className="rounded-full border-primary text-primary hover:bg-primary hover:text-white font-bold whitespace-nowrap">
-              Accept Adjustment
+              Check Analysis
             </Button>
           </CardContent>
         </Card>
