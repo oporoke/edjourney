@@ -1,4 +1,3 @@
-
 "use client"
 
 import React from 'react';
@@ -21,6 +20,7 @@ import {
   Flame,
   Brain
 } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 export default function ProfilePage() {
   const stats = [

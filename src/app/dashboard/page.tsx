@@ -3,6 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { 
   Play, 
   Star, 
@@ -14,6 +15,7 @@ import {
   BrainCircuit
 } from 'lucide-react';
 import Link from 'next/link';
+import { cn } from '@/lib/utils';
 
 export default function StudentDashboard() {
   const currentCourses = [
@@ -71,7 +73,9 @@ export default function StudentDashboard() {
                 <Play className="size-6 text-primary" />
                 Current Adventures
               </h2>
-              <Button variant="link" className="text-primary font-bold">View all courses</Button>
+              <Button variant="link" className="text-primary font-bold" asChild>
+                <Link href="/courses">View all courses</Link>
+              </Button>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -95,8 +99,10 @@ export default function StudentDashboard() {
                         <p className="text-[10px] text-muted-foreground uppercase font-bold">Up Next</p>
                         <p className="text-sm font-semibold truncate">{course.nextLesson}</p>
                       </div>
-                      <Button size="icon" variant="ghost" className="rounded-full bg-white text-primary shadow-sm hover:scale-110 transition-transform">
-                        <Play className="size-4 fill-primary" />
+                      <Button size="icon" variant="ghost" className="rounded-full bg-white text-primary shadow-sm hover:scale-110 transition-transform" asChild>
+                        <Link href={`/courses/${course.id}`}>
+                          <Play className="size-4 fill-primary" />
+                        </Link>
                       </Button>
                     </div>
                   </CardContent>
@@ -199,8 +205,10 @@ export default function StudentDashboard() {
                     </div>
                   </div>
                 ))}
-                <Button variant="link" className="w-full text-xs font-bold flex items-center justify-center gap-1">
-                  Full Rankings <ArrowRight className="size-3" />
+                <Button variant="link" className="w-full text-xs font-bold flex items-center justify-center gap-1" asChild>
+                  <Link href="/leaderboard">
+                    Full Rankings <ArrowRight className="size-3" />
+                  </Link>
                 </Button>
               </CardContent>
             </Card>

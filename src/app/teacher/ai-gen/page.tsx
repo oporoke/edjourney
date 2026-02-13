@@ -9,6 +9,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
+import { Badge } from '@/components/ui/badge';
 import { 
   Sparkles, 
   BookOpen, 
@@ -21,6 +22,7 @@ import {
   Share2
 } from 'lucide-react';
 import { generatePracticeProblems, type GeneratePracticeProblemsOutput } from '@/ai/flows/generate-practice-problems';
+import { cn } from '@/lib/utils';
 
 export default function TeacherAIGenPage() {
   const [material, setMaterial] = useState('');
@@ -95,7 +97,7 @@ export default function TeacherAIGenPage() {
                     value={material}
                     onChange={(e) => setMaterial(e.target.value)}
                   />
-                  <p className="text-[10px] text-muted-foreground uppercase font-bold text-right">0 / 2000 words</p>
+                  <p className="text-[10px] text-muted-foreground uppercase font-bold text-right">{material.length} / 2000 characters</p>
                 </div>
 
                 <div className="grid grid-cols-2 gap-4">
