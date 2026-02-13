@@ -1,3 +1,4 @@
+
 "use client"
 
 import React, { useState } from 'react';
@@ -20,22 +21,22 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { MessageSquare, Users, Trophy, Search, Plus, Loader2, Sparkles, CheckCircle2 } from 'lucide-react';
 import { useCollection, useUser, useFirestore, useMemoFirebase } from '@/firebase';
-import { collection, doc, serverTimestamp } from 'firebase/firestore';
-import { setDocumentNonBlocking, addDocumentNonBlocking } from '@/firebase/non-blocking-updates';
+import { collection, doc } from 'firebase/firestore';
+import { setDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 import { toast } from '@/hooks/use-toast';
 
 export default function CommunityPage() {
-  const { user } = useUser();
+  const { user, isUserLoading } = useUser();
   const db = useFirestore();
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
   const [newGuildName, setNewGuildName] = useState('');
   const [newGuildDesc, setNewGuildDesc] = useState('');
 
-  // Fetch all guilds in the organization
+  // Fetch all guilds in the organization - only when user is available
   const guildsQuery = useMemoFirebase(() => {
-    if (!db) return null;
+    if (!db || !user) return null;
     return collection(db, 'organizations', 'default-org', 'studyGroups');
-  }, [db]);
+  }, [db, user]);
 
   const { data: guilds, isLoading: isGuildsLoading } = useCollection(guildsQuery);
 
@@ -45,7 +46,6 @@ export default function CommunityPage() {
     const guildId = `guild-${Date.now()}`;
     const guildRef = doc(db, 'organizations', 'default-org', 'studyGroups', guildId);
     
-    // Create the guild document with the owner as the first member in the map
     const guildData = {
       id: guildId,
       name: newGuildName,
@@ -63,7 +63,6 @@ export default function CommunityPage() {
 
     setDocumentNonBlocking(guildRef, guildData, { merge: true });
 
-    // Also add to the members subcollection for relational integrity
     const membershipRef = doc(db, 'organizations', 'default-org', 'studyGroups', guildId, 'members', user.uid);
     setDocumentNonBlocking(membershipRef, {
       id: user.uid,
@@ -88,7 +87,6 @@ export default function CommunityPage() {
 
     const guildRef = doc(db, 'organizations', 'default-org', 'studyGroups', guild.id);
     
-    // Update the members map in the parent document
     const updatedMembers = {
       ...guild.members,
       [user.uid]: {
@@ -99,7 +97,6 @@ export default function CommunityPage() {
 
     setDocumentNonBlocking(guildRef, { members: updatedMembers }, { merge: true });
 
-    // Add to members subcollection
     const membershipRef = doc(db, 'organizations', 'default-org', 'studyGroups', guild.id, 'members', user.uid);
     setDocumentNonBlocking(membershipRef, {
       id: user.uid,
@@ -119,6 +116,17 @@ export default function CommunityPage() {
   const isUserMember = (guild: any) => {
     return user && guild.members && !!guild.members[user.uid];
   };
+
+  if (isUserLoading) {
+    return (
+      <DashboardLayout>
+        <div className="flex flex-col items-center justify-center min-h-[60vh] gap-4">
+          <Loader2 className="size-12 animate-spin text-primary opacity-20" />
+          <p className="font-bold text-muted-foreground">Identifying Explorer...</p>
+        </div>
+      </DashboardLayout>
+    );
+  }
 
   return (
     <DashboardLayout>
@@ -178,7 +186,6 @@ export default function CommunityPage() {
         </header>
 
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
-          {/* Sidebar Filters & My Guilds */}
           <div className="lg:col-span-1 space-y-6">
             <div className="relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
@@ -218,7 +225,6 @@ export default function CommunityPage() {
             </div>
           </div>
 
-          {/* Feed/Discussions & Guild Discovery */}
           <div className="lg:col-span-3 space-y-8">
             <section className="space-y-4">
               <h2 className="text-xl font-bold flex items-center gap-2 px-2">
@@ -252,7 +258,7 @@ export default function CommunityPage() {
                             {Object.keys(guild.members || {}).slice(0, 3).map((mid) => (
                               <Avatar key={mid} className="size-6 border-2 border-white">
                                 <AvatarImage src={`https://picsum.photos/seed/${mid}/24/24`} />
-                                <AvatarFallback>{guild.members[mid].displayName[0]}</AvatarFallback>
+                                <AvatarFallback>{guild.members[mid].displayName?.[0] || '?'}</AvatarFallback>
                               </Avatar>
                             ))}
                           </div>

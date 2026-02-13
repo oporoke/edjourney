@@ -9,22 +9,20 @@ import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Search, BookOpen, Star, Clock, Filter, PlayCircle, Loader2 } from 'lucide-react';
 import Link from 'next/link';
-import { useCollection, useMemoFirebase } from '@/firebase';
-import { collection, query, where } from 'firebase/firestore';
-import { useFirestore } from '@/firebase';
+import { useCollection, useMemoFirebase, useUser, useFirestore } from '@/firebase';
+import { collection } from 'firebase/firestore';
 
 export default function CoursesPage() {
+  const { user, isUserLoading } = useUser();
   const db = useFirestore();
   
-  // We'll fetch courses from a specific organization (mocking org ID for now)
   const coursesQuery = useMemoFirebase(() => {
-    if (!db) return null;
+    if (!db || !user) return null;
     return collection(db, 'organizations', 'default-org', 'courses');
-  }, [db]);
+  }, [db, user]);
 
-  const { data: courses, isLoading } = useCollection(coursesQuery);
+  const { data: courses, isLoading: isCoursesLoading } = useCollection(coursesQuery);
 
-  // Fallback courses for demonstration if DB is empty
   const fallbackCourses = [
     {
       id: 'math-101',
@@ -46,6 +44,7 @@ export default function CoursesPage() {
     }
   ];
 
+  const isLoading = isUserLoading || isCoursesLoading;
   const displayCourses = courses && courses.length > 0 ? courses : fallbackCourses;
 
   return (
