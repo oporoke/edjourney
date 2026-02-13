@@ -1,3 +1,4 @@
+
 "use client"
 
 import React from 'react';
@@ -13,12 +14,21 @@ import {
   Bell, 
   Rocket, 
   Search,
-  Zap
+  Zap,
+  LogOut
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
+import { 
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { cn } from '@/lib/utils';
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
@@ -45,7 +55,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
         <nav className="flex-1 px-4 space-y-1">
           {navItems.map((item) => {
-            const isActive = pathname === item.href;
+            const isActive = pathname === item.href || (item.href === '/courses' && pathname.startsWith('/courses'));
             return (
               <Link
                 key={item.name}
@@ -77,24 +87,50 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               </div>
               <Progress value={85} className="h-2 bg-primary/10" />
             </div>
-            <Button size="sm" className="w-full bg-primary text-white text-xs font-bold rounded-full">
-              View Stats
+            <Button size="sm" className="w-full bg-primary text-white text-xs font-bold rounded-full" asChild>
+              <Link href="/profile">View Stats</Link>
             </Button>
           </div>
         </div>
 
-        <div className="p-4 border-t flex items-center gap-3">
-          <Avatar className="size-10 border-2 border-primary/10">
-            <AvatarImage src="https://picsum.photos/seed/user1/40/40" />
-            <AvatarFallback>AL</AvatarFallback>
-          </Avatar>
-          <div className="flex-1 overflow-hidden">
-            <p className="text-sm font-bold truncate">Alex Lerner</p>
-            <p className="text-xs text-muted-foreground truncate">alex@journey.edu</p>
-          </div>
-          <Button variant="ghost" size="icon" className="text-muted-foreground">
-            <Settings className="size-4" />
-          </Button>
+        <div className="p-4 border-t">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <div className="flex items-center gap-3 cursor-pointer hover:bg-muted p-2 rounded-xl transition-colors">
+                <Avatar className="size-10 border-2 border-primary/10">
+                  <AvatarImage src="https://picsum.photos/seed/user1/40/40" />
+                  <AvatarFallback>AL</AvatarFallback>
+                </Avatar>
+                <div className="flex-1 overflow-hidden">
+                  <p className="text-sm font-bold truncate">Alex Lerner</p>
+                  <p className="text-xs text-muted-foreground truncate">alex@journey.edu</p>
+                </div>
+              </div>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-56 rounded-xl p-2">
+              <DropdownMenuLabel className="font-bold">My Account</DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem asChild className="rounded-lg cursor-pointer">
+                <Link href="/profile" className="flex items-center gap-2">
+                  <Users className="size-4" /> Profile
+                </Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild className="rounded-lg cursor-pointer">
+                <Link href="/dashboard" className="flex items-center gap-2">
+                  <LayoutDashboard className="size-4" /> Dashboard
+                </Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild className="rounded-lg cursor-pointer">
+                <Link href="/settings" className="flex items-center gap-2">
+                  <Settings className="size-4" /> Settings
+                </Link>
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem className="rounded-lg cursor-pointer text-destructive focus:text-destructive">
+                <LogOut className="size-4" /> Logout
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </aside>
 
