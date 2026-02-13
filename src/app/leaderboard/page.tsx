@@ -135,10 +135,10 @@ export default function LeaderboardPage() {
                       <AvatarFallback>{user.name[0]}</AvatarFallback>
                     </Avatar>
                     <div className="flex-1">
-                      <p className="font-bold flex items-center gap-2">
+                      <div className="font-bold flex items-center gap-2">
                         {user.name}
                         {user.active && <Badge variant="secondary" className="bg-accent text-accent-foreground text-[8px] h-4">YOU</Badge>}
-                      </p>
+                      </div>
                       <p className={cn("text-xs", user.active ? "text-white/80" : "text-muted-foreground")}>Level {user.level} • {user.streak} Day Streak</p>
                     </div>
                     <div className="flex items-center gap-8">
