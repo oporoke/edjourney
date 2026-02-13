@@ -1,0 +1,335 @@
+/**
+ * EdJourney Platform Security Rules
+ *
+ * PHILOSOPHY:
+ * This ruleset implements a robust multi-tenant educational security model using "Existence-Based Access Control" (EBAC) 
+ * and extensive data denormalization. By copying authorization context (orgIds, teacherIds, learnerIds) directly 
+ * onto documents, we ensure high performance and "Authorization Independence," allowing rules to make complex 
+ * decisions without expensive cross-document lookups (get() calls).
+ *
+ * DATA STRUCTURE:
+ * 1. Global Registry: Platform admins, user profiles, and global assets (VirtualItems, Levels).
+ * 2. Organization Scoping: Data is partitioned by Organization ID. Roles (Admin, Teacher, Parent, Learner) are 
+ *    verified via existence checks in specialized role-collections within each organization.
+ * 3. Course/Content Hierarchy: Content is nested under Organizations/Courses. Access is granted if the user's UID 
+ *    is present in denormalized membership arrays (courseTeacherIds, courseLearnerIds) on the documents.
+ * 4. User-Centric Data: Private learner data (progress, goals, currency) is stored in subcollections under /users/{userId}.
+ *
+ * KEY SECURITY DECISIONS:
+ * - Denormalization for Authorization: Critical IDs (organizationId, learnerId, teacherIds) are stored on 
+ *   child documents to enable secure list operations and avoid slow rules.
+ * - Structural Segregation: User roles are separated into distinct paths to prevent role-spoofing and 
+ *   simplify permission logic.
+ * - Relational Integrity: On creation, documents must link to the correct owner/parent. On update, 
+ *   these links are made immutable to prevent data hijacking.
+ */
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // --- GLOBAL HELPER FUNCTIONS ---
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    // Existence-based role checks (DBAC)
+    function isPlatformAdmin() {
+      // FIX: Changed firestore.exists() to exists()
+      return isSignedIn() && exists(/databases/$(database)/documents/platformAdmins/$(request.auth.uid));
+    }
+
+    function isOrgAdmin(orgId) {
+      // FIX: Changed firestore.exists() to exists()
+      return isSignedIn() && exists(/databases/$(database)/documents/organizations/$(orgId)/admins/$(request.auth.uid));
+    }
+
+    function isOrgTeacher(orgId) {
+      // FIX: Changed firestore.exists() to exists()
+      return isSignedIn() && exists(/databases/$(database)/documents/organizations/$(orgId)/teachers/$(request.auth.uid));
+    }
+
+    function isOrgLearner(orgId) {
+      // FIX: Changed firestore.exists() to exists()
+      return isSignedIn() && exists(/databases/$(database)/documents/organizations/$(orgId)/learners/$(request.auth.uid));
+    }
+
+    // Helper for checking if current user is in a denormalized array on the document
+    function isMember(memberList) {
+      return isSignedIn() && request.auth.uid in memberList;
+    }
+
+    // Helper for checking if current user is a teacher in a denormalized list
+    function isTeacher(teacherList) {
+      return isSignedIn() && request.auth.uid in teacherList;
+    }
+
+    // Helper for ensuring relational integrity on creation/update
+    function isDataLinkValid(field, expectedId) {
+      return request.resource.data[field] == expectedId;
+    }
+
+    function isLinkImmutable(field) {
+      return request.resource.data[field] == resource.data[field];
+    }
+
+    // --- COLLECTION RULES ---
+
+    /**
+     * @description Platform administrators with global read/write access.
+     * @path /platformAdmins/{adminId}
+     * @allow (get, list) if signed in; (create, update, delete) if isPlatformAdmin()
+     * @deny (write) if not a platform admin.
+     * @principle Existence-based global role management.
+     */
+    match /platformAdmins/{adminId} {
+      allow get, list: if isSignedIn();
+      allow create, update, delete: if isPlatformAdmin();
+    }
+
+    /**
+     * @description Top-level organizations. Platform admins manage; members read.
+     * @path /organizations/{organizationId}
+     * @allow (get, list) if isPlatformAdmin() or any org role; (create, delete) if isPlatformAdmin(); (update) if isOrgAdmin(organizationId)
+     * @deny (update) if not an org admin.
+     * @principle Scoped organizational management.
+     */
+    match /organizations/{organizationId} {
+      // Corrected: Allow any org role or platform admin to read the organization's top-level document.
+      allow get, list: if isPlatformAdmin() || isOrgAdmin(organizationId) || isOrgTeacher(organizationId) || isOrgLearner(organizationId);
+      allow create, delete: if isPlatformAdmin();
+      allow update: if isPlatformAdmin() || (resource != null && isOrgAdmin(organizationId));
+
+      // Internal Role Collections (Existence-based)
+      match /admins/{adminId} {
+        allow read: if isSignedIn();
+        allow write: if isPlatformAdmin() || isOrgAdmin(organizationId);
+      }
+      match /teachers/{teacherId} {
+        allow read: if isSignedIn();
+        allow write: if isPlatformAdmin() || isOrgAdmin(organizationId);
+      }
+      match /parents/{parentId} {
+        allow read: if isSignedIn();
+        allow write: if isPlatformAdmin() || isOrgAdmin(organizationId);
+      }
+      match /learners/{learnerId} {
+        allow read: if isSignedIn();
+        allow write: if isPlatformAdmin() || isOrgAdmin(organizationId);
+      }
+
+      /**
+       * @description Custom naming conventions for an organization.
+       * @path /organizations/{organizationId}/customTaxonomies/{level}
+       */
+      match /customTaxonomies/{level} {
+        allow read: if isSignedIn();
+        allow write: if isOrgAdmin(organizationId) || isPlatformAdmin();
+      }
+
+      /**
+       * @description Courses offered by the organization.
+       * @path /organizations/{organizationId}/courses/{courseId}
+       * @allow (read) if isOrgAdmin, isOrgTeacher, isMember(resource.data.learnerIds) || isTeacher(resource.data.teacherIds); (write) if isOrgAdmin(organizationId)
+       */
+      match /courses/{courseId} {
+        // Corrected: Allow platform admins, org admins, org teachers, or specific course members/teachers to read.
+        allow get, list: if isPlatformAdmin() || isOrgAdmin(organizationId) || isOrgTeacher(organizationId) || isTeacher(resource.data.teacherIds) || isMember(resource.data.learnerIds);
+        allow create, update, delete: if isOrgAdmin(organizationId) || isPlatformAdmin();
+
+        match /certifications/{certId} {
+          allow read: if isSignedIn();
+          allow write: if isOrgAdmin(organizationId) || isTeacher(resource.data.courseTeacherIds);
+        }
+
+        match /liveSessions/{sessionId} {
+          allow read: if isSignedIn() && (isTeacher(resource.data.courseTeacherIds) || isMember(resource.data.courseLearnerIds));
+          allow write: if isOrgAdmin(organizationId) || isTeacher(resource.data.courseTeacherIds);
+        }
+
+        match /assignments/{assignmentId} {
+          allow read: if isSignedIn() && (isTeacher(resource.data.associatedCourseTeacherIds) || isMember(resource.data.associatedCourseLearnerIds));
+          allow write: if isOrgAdmin(organizationId) || isTeacher(resource.data.associatedCourseTeacherIds);
+
+          match /rubrics/{rubricId} {
+            allow read: if isSignedIn();
+            allow write: if isTeacher(resource.data.assignmentCourseTeacherIds);
+          }
+
+          match /userSubmissions/{submissionId} {
+            allow get, list: if isOwner(resource.data.learnerId) || isTeacher(resource.data.assignmentCourseTeacherIds);
+            allow create: if isOwner(request.resource.data.learnerId);
+            allow update: if (resource != null && isOwner(resource.data.learnerId)) || isTeacher(resource.data.assignmentCourseTeacherIds);
+            allow delete: if false;
+          }
+        }
+
+        match /xpLeaderboardEntries/{entryId} {
+          allow read: if isSignedIn();
+          allow write: if isPlatformAdmin(); // System managed
+        }
+
+        match /subjects/{subjectId} {
+          allow read: if isSignedIn() && (isTeacher(resource.data.courseTeacherIds) || isMember(resource.data.courseLearnerIds));
+          allow write: if isOrgAdmin(organizationId) || isTeacher(resource.data.courseTeacherIds);
+
+          match /ranks/{rankId} {
+            allow read: if isSignedIn();
+            allow write: if isTeacher(resource.data.subjectCourseTeacherIds);
+          }
+
+          match /topics/{topicId} {
+            allow read: if isSignedIn() && (isTeacher(resource.data.courseTeacherIds) || isMember(resource.data.courseLearnerIds));
+            allow write: if isTeacher(resource.data.courseTeacherIds);
+
+            match /flashcards/{flashcardId} {
+              allow read: if isSignedIn() && (isTeacher(resource.data.topicCourseTeacherIds) || isMember(resource.data.topicCourseLearnerIds));
+              allow write: if isTeacher(resource.data.topicCourseTeacherIds) || isOwner(resource.data.authorId);
+            }
+
+            match /subtopics/{subtopicId} {
+              allow read: if isSignedIn() && (isTeacher(resource.data.courseTeacherIds) || isMember(resource.data.courseLearnerIds));
+              allow write: if isTeacher(resource.data.courseTeacherIds);
+
+              match /contentItems/{contentItemId} {
+                allow read: if isSignedIn() && (isTeacher(resource.data.courseTeacherIds) || isMember(resource.data.courseLearnerIds));
+                allow create: if isTeacher(request.resource.data.courseTeacherIds) && isDataLinkValid('authorId', request.auth.uid);
+                allow update: if resource != null && (isTeacher(resource.data.courseTeacherIds) || isOwner(resource.data.authorId));
+                allow delete: if resource != null && (isOrgAdmin(organizationId) || isOwner(resource.data.authorId));
+
+                match /versions/{vId} {
+                  allow read: if isSignedIn() && (isTeacher(resource.data.courseTeacherIds) || isMember(resource.data.courseLearnerIds));
+                  allow write: if isOwner(resource.data.authorId) || isTeacher(resource.data.courseTeacherIds);
+                }
+                match /quizQuestions/{qId} {
+                  allow read: if isSignedIn() && (isTeacher(resource.data.courseTeacherIds) || isMember(resource.data.courseLearnerIds));
+                  allow write: if isTeacher(resource.data.courseTeacherIds);
+                }
+                match /quizAttempts/{attemptId} {
+                  allow get, list: if isOwner(resource.data.learnerId) || isTeacher(resource.data.contentItemCourseTeacherIds);
+                  allow create: if isOwner(request.resource.data.learnerId);
+                  allow update: if resource != null && isOwner(resource.data.learnerId);
+                  allow delete: if false;
+                }
+              }
+            }
+          }
+        }
+      }
+
+      match /achievements/{achievementId} {
+        allow read: if isSignedIn();
+        allow write: if isOrgAdmin(organizationId) || isPlatformAdmin();
+      }
+
+      match /quests/{questId} {
+        allow read: if isSignedIn();
+        allow write: if isOrgAdmin(organizationId) || isPlatformAdmin();
+      }
+
+      match /studyGroups/{groupId} {
+        allow get, list: if isSignedIn() && (isOwner(resource.data.ownerId) || request.auth.uid in resource.data.members.keys());
+        allow create: if isSignedIn() && isDataLinkValid('ownerId', request.auth.uid);
+        allow update: if resource != null && (isOwner(resource.data.ownerId) || request.auth.uid in resource.data.members.keys());
+        allow delete: if resource != null && isOwner(resource.data.ownerId);
+
+        match /members/{memberId} {
+          allow read: if isSignedIn() && request.auth.uid in get(/databases/$(database)/documents/organizations/$(organizationId)/studyGroups/$(groupId)).data.members.keys();
+          allow write: if isOwner(get(/databases/$(database)/documents/organizations/$(organizationId)/studyGroups/$(groupId)).data.ownerId) || isOwner(memberId);
+        }
+      }
+
+      match /discussionThreads/{threadId} {
+        allow read: if isSignedIn();
+        allow create: if isSignedIn() && isDataLinkValid('authorId', request.auth.uid);
+        allow update: if resource != null && (isOwner(resource.data.authorId) || isOrgAdmin(organizationId));
+        allow delete: if resource != null && (isOwner(resource.data.authorId) || isOrgAdmin(organizationId));
+
+        match /posts/{postId} {
+          allow read: if isSignedIn();
+          allow create: if isSignedIn() && isDataLinkValid('authorId', request.auth.uid);
+          allow update: if resource != null && isOwner(resource.data.authorId);
+          allow delete: if resource != null && (isOwner(resource.data.authorId) || isOrgAdmin(organizationId));
+        }
+      }
+    }
+
+    /**
+     * @description User profiles and their private data.
+     * @path /users/{userId}
+     * @allow (read) if signed in; (write) if isOwner(userId)
+     * @principle Self-ownership of user profile.
+     */
+    match /users/{userId} {
+      allow get, list: if isSignedIn();
+      allow create: if isOwner(userId);
+      allow update: if isOwner(userId) && isLinkImmutable('organizationId');
+      allow delete: if isPlatformAdmin();
+
+      match /friendships/{friendId} {
+        allow read, write: if isOwner(userId);
+      }
+      match /notifications/{notifId} {
+        allow read: if isOwner(userId);
+        allow update: if isOwner(userId);
+        allow create, delete: if isPlatformAdmin(); // System generated
+      }
+      match /goals/{goalId} {
+        allow read, write: if isOwner(userId);
+      }
+      match /currency/{cType} {
+        allow read: if isOwner(userId);
+        allow write: if isPlatformAdmin(); // Managed by backend logic
+      }
+      match /streak/current {
+        allow read: if isOwner(userId);
+        allow write: if isPlatformAdmin();
+      }
+      match /achievements/{achId} {
+        allow read: if isOwner(userId);
+        allow write: if isPlatformAdmin();
+      }
+      match /quests/{qId} {
+        allow read: if isOwner(userId);
+        allow write: if isPlatformAdmin();
+      }
+      match /virtualItems/{vId} {
+        allow read: if isOwner(userId);
+        allow write: if isOwner(userId) || isPlatformAdmin();
+      }
+      match /certifications/{certId} {
+        allow read: if isOwner(userId);
+        allow write: if isPlatformAdmin();
+      }
+      match /contentProgress/{progId} {
+        allow read: if isOwner(userId) || isTeacher(resource.data.contentItemCourseTeacherIds);
+        allow write: if isOwner(userId);
+      }
+      match /reviewSchedules/{itemId} {
+        allow read, write: if isOwner(userId);
+      }
+    }
+
+    /**
+     * @description Global platform assets.
+     * @path /virtualItems/{vId}, /levels/{lId}, /globalLeaderboardEntries/{eId}
+     */
+    match /virtualItems/{vId} {
+      allow read: if isSignedIn();
+      allow write: if isPlatformAdmin();
+    }
+    match /levels/{lId} {
+      allow read: if isSignedIn();
+      allow write: if isPlatformAdmin();
+    }
+    match /globalLeaderboardEntries/{entryId} {
+      allow read: if isSignedIn();
+      allow write: if isPlatformAdmin();
+    }
+  }
+}

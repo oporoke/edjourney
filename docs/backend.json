@@ -1,0 +1,2869 @@
+{
+  "entities": {
+    "Organization": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Organization",
+      "type": "object",
+      "description": "Represents an educational institution or a top-level organizational unit within the platform.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Organization entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The official name of the organization."
+        },
+        "description": {
+          "type": "string",
+          "description": "A brief description of the organization."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the organization was created.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "createdAt"
+      ]
+    },
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user account in the system, encompassing all roles (Learner, Teacher, Administrator, Parent).",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the User entity."
+        },
+        "organizationId": {
+          "type": "string",
+          "description": "Reference to the Organization this user belongs to. (Relationship: Organization 1:N User)"
+        },
+        "email": {
+          "type": "string",
+          "description": "The user's email address, used for login and communication.",
+          "format": "email"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "The user's preferred name for display purposes."
+        },
+        "role": {
+          "type": "string",
+          "description": "The primary role of the user (e.g., 'Learner', 'Teacher', 'Administrator', 'Parent')."
+        },
+        "avatarUrl": {
+          "type": "string",
+          "description": "URL to the user's avatar image.",
+          "format": "uri"
+        },
+        "bio": {
+          "type": "string",
+          "description": "A short biographical description for the user's profile."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the user account was created.",
+          "format": "date-time"
+        },
+        "lastLoginAt": {
+          "type": "string",
+          "description": "Timestamp of the user's last login.",
+          "format": "date-time"
+        },
+        "parentalConsentRequired": {
+          "type": "boolean",
+          "description": "Indicates if parental consent is required for this user (e.g., for minors)."
+        },
+        "parentUserIds": {
+          "type": "array",
+          "description": "References to parent/guardian User IDs associated with this learner. (Relationship: User N:N User)",
+          "items": {
+            "type": "string"
+          }
+        },
+        "childUserIds": {
+          "type": "array",
+          "description": "References to child User IDs associated with this parent/guardian. (Relationship: User N:N User)",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "organizationId",
+        "email",
+        "displayName",
+        "role",
+        "createdAt"
+      ]
+    },
+    "Course": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Course",
+      "type": "object",
+      "description": "Represents a structured educational offering, such as a class, form, grade, or course.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Course entity."
+        },
+        "organizationId": {
+          "type": "string",
+          "description": "Reference to the Organization that offers this course. (Relationship: Organization 1:N Course)"
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the course (e.g., 'Grade 10 Science', 'Algebra I')."
+        },
+        "description": {
+          "type": "string",
+          "description": "A detailed description of the course content and objectives."
+        },
+        "teacherIds": {
+          "type": "array",
+          "description": "References to User IDs who are teachers for this course. (Relationship: User N:N Course)",
+          "items": {
+            "type": "string"
+          }
+        },
+        "learnerIds": {
+          "type": "array",
+          "description": "References to User IDs who are enrolled learners in this course. (Relationship: User N:N Course)",
+          "items": {
+            "type": "string"
+          }
+        },
+        "startDate": {
+          "type": "string",
+          "description": "The start date of the course.",
+          "format": "date"
+        },
+        "endDate": {
+          "type": "string",
+          "description": "The end date of the course.",
+          "format": "date"
+        },
+        "difficultyLevel": {
+          "type": "string",
+          "description": "The overall difficulty level of the course (e.g., 'Beginner', 'Intermediate', 'Advanced')."
+        },
+        "customTaxonomyName": {
+          "type": "string",
+          "description": "The custom naming convention used for this course (e.g., 'Class', 'Form', 'Grade')."
+        },
+        "prerequisiteCourseIds": {
+          "type": "array",
+          "description": "References to Course IDs that must be completed before enrolling in this one. (Relationship: Course N:N Course)",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "organizationId",
+        "name",
+        "description"
+      ]
+    },
+    "Subject": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Subject",
+      "type": "object",
+      "description": "Represents a specific academic subject or unit within a Course.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Subject entity."
+        },
+        "courseId": {
+          "type": "string",
+          "description": "Reference to the Course this subject belongs to. (Relationship: Course 1:N Subject)"
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the subject (e.g., 'Biology', 'Algebra', 'World History')."
+        },
+        "description": {
+          "type": "string",
+          "description": "A description of the subject content."
+        },
+        "orderIndex": {
+          "type": "number",
+          "description": "The display order of the subject within its course."
+        },
+        "difficultyLevel": {
+          "type": "string",
+          "description": "The perceived difficulty of this subject."
+        }
+      },
+      "required": [
+        "id",
+        "courseId",
+        "name",
+        "description"
+      ]
+    },
+    "Topic": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Topic",
+      "type": "object",
+      "description": "Represents a specific topic or module within a Subject.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Topic entity."
+        },
+        "subjectId": {
+          "type": "string",
+          "description": "Reference to the Subject this topic belongs to. (Relationship: Subject 1:N Topic)"
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the topic (e.g., 'Cell Structure', 'Linear Equations')."
+        },
+        "description": {
+          "type": "string",
+          "description": "A description of the topic content."
+        },
+        "orderIndex": {
+          "type": "number",
+          "description": "The display order of the topic within its subject."
+        },
+        "difficultyLevel": {
+          "type": "string",
+          "description": "The perceived difficulty of this topic."
+        },
+        "prerequisiteTopicIds": {
+          "type": "array",
+          "description": "References to Topic IDs that must be completed before accessing this one. (Relationship: Topic N:N Topic)",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "subjectId",
+        "name",
+        "description"
+      ]
+    },
+    "Subtopic": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Subtopic",
+      "type": "object",
+      "description": "Represents a smaller breakdown or section within a Topic.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Subtopic entity."
+        },
+        "topicId": {
+          "type": "string",
+          "description": "Reference to the Topic this subtopic belongs to. (Relationship: Topic 1:N Subtopic)"
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the subtopic."
+        },
+        "description": {
+          "type": "string",
+          "description": "A description of the subtopic content."
+        },
+        "orderIndex": {
+          "type": "number",
+          "description": "The display order of the subtopic within its topic."
+        }
+      },
+      "required": [
+        "id",
+        "topicId",
+        "name",
+        "description"
+      ]
+    },
+    "ContentItem": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "ContentItem",
+      "type": "object",
+      "description": "Represents a single piece of learning material (e.g., text lesson, video, quiz, assignment, simulation).",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the ContentItem entity."
+        },
+        "title": {
+          "type": "string",
+          "description": "The title of the content item."
+        },
+        "description": {
+          "type": "string",
+          "description": "A brief description of the content item."
+        },
+        "type": {
+          "type": "string",
+          "description": "The type of content (e.g., 'text', 'image', 'video', 'audio', 'quiz', 'assignment', 'simulation', 'downloadable', 'external', '3d_model', 'ar_content', 'code_playground')."
+        },
+        "subtopicId": {
+          "type": "string",
+          "description": "Reference to the Subtopic this content item primarily belongs to. (Relationship: Subtopic 1:N ContentItem)"
+        },
+        "authorId": {
+          "type": "string",
+          "description": "Reference to the User ID who authored this content item. (Relationship: User 1:N ContentItem)"
+        },
+        "contentUrl": {
+          "type": "string",
+          "description": "URL to the actual content file or external resource.",
+          "format": "uri"
+        },
+        "contentBody": {
+          "type": "string",
+          "description": "Rich text content stored directly (e.g., for 'text' type content)."
+        },
+        "estimatedDuration": {
+          "type": "number",
+          "description": "Estimated time (in minutes) to complete or consume this content item."
+        },
+        "difficultyLevel": {
+          "type": "string",
+          "description": "The perceived difficulty of this specific content item."
+        },
+        "orderIndex": {
+          "type": "number",
+          "description": "The display order of the content item within its subtopic."
+        },
+        "prerequisiteContentItemIds": {
+          "type": "array",
+          "description": "References to ContentItem IDs that must be completed before accessing this one. (Relationship: ContentItem N:N ContentItem)",
+          "items": {
+            "type": "string"
+          }
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the content item was created.",
+          "format": "date-time"
+        },
+        "lastModifiedAt": {
+          "type": "string",
+          "description": "Timestamp when the content item was last modified.",
+          "format": "date-time"
+        },
+        "versionId": {
+          "type": "string",
+          "description": "Reference to the current ContentVersion of this item. (Relationship: ContentItem 1:1 ContentVersion)"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "description",
+        "type",
+        "subtopicId",
+        "authorId",
+        "createdAt",
+        "lastModifiedAt"
+      ]
+    },
+    "ContentVersion": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "ContentVersion",
+      "type": "object",
+      "description": "Manages version history for ContentItems, allowing rollback and tracking changes.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the ContentVersion entity."
+        },
+        "contentItemId": {
+          "type": "string",
+          "description": "Reference to the ContentItem this version belongs to. (Relationship: ContentItem 1:N ContentVersion)"
+        },
+        "versionNumber": {
+          "type": "number",
+          "description": "The version number (e.g., 1, 2.1, 3)."
+        },
+        "changeLog": {
+          "type": "string",
+          "description": "Description of the changes made in this version."
+        },
+        "contentUrl": {
+          "type": "string",
+          "description": "URL to the content file for this specific version.",
+          "format": "uri"
+        },
+        "contentBody": {
+          "type": "string",
+          "description": "Rich text content specific to this version."
+        },
+        "publishedAt": {
+          "type": "string",
+          "description": "Timestamp when this version was published.",
+          "format": "date-time"
+        },
+        "authorId": {
+          "type": "string",
+          "description": "Reference to the User ID who created this version. (Relationship: User 1:N ContentVersion)"
+        }
+      },
+      "required": [
+        "id",
+        "contentItemId",
+        "versionNumber",
+        "changeLog",
+        "publishedAt",
+        "authorId"
+      ]
+    },
+    "QuizQuestion": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "QuizQuestion",
+      "type": "object",
+      "description": "Represents an individual question within a quiz ContentItem.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the QuizQuestion entity."
+        },
+        "contentItemId": {
+          "type": "string",
+          "description": "Reference to the Quiz ContentItem this question belongs to. (Relationship: ContentItem 1:N QuizQuestion)"
+        },
+        "questionText": {
+          "type": "string",
+          "description": "The text of the quiz question."
+        },
+        "questionType": {
+          "type": "string",
+          "description": "The type of question (e.g., 'multiple_choice', 'true_false', 'short_answer', 'essay', 'code_snippet')."
+        },
+        "options": {
+          "type": "array",
+          "description": "An array of possible answer options for multiple-choice questions.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "correctAnswer": {
+          "type": "string",
+          "description": "The correct answer (for objective questions, or a keyword for short answer grading)."
+        },
+        "explanation": {
+          "type": "string",
+          "description": "An explanation for the correct answer."
+        },
+        "points": {
+          "type": "number",
+          "description": "The points awarded for correctly answering this question."
+        },
+        "orderIndex": {
+          "type": "number",
+          "description": "The display order of the question within the quiz."
+        }
+      },
+      "required": [
+        "id",
+        "contentItemId",
+        "questionText",
+        "questionType",
+        "correctAnswer",
+        "points"
+      ]
+    },
+    "Assignment": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Assignment",
+      "type": "object",
+      "description": "Represents an assignment given to learners, distinct from quizzes.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Assignment entity."
+        },
+        "contentItemId": {
+          "type": "string",
+          "description": "Reference to the ContentItem (if the assignment itself is a content type) or the associated learning material. (Relationship: ContentItem 1:1 Assignment)"
+        },
+        "title": {
+          "type": "string",
+          "description": "The title of the assignment."
+        },
+        "description": {
+          "type": "string",
+          "description": "Detailed description and instructions for the assignment."
+        },
+        "dueDate": {
+          "type": "string",
+          "description": "The deadline for submitting the assignment.",
+          "format": "date-time"
+        },
+        "maxScore": {
+          "type": "number",
+          "description": "The maximum possible score for this assignment."
+        },
+        "submissionType": {
+          "type": "string",
+          "description": "Expected submission format (e.g., 'text', 'file_upload', 'code_submission', 'rich_text')."
+        },
+        "rubricId": {
+          "type": "string",
+          "description": "Reference to the Rubric used for grading this assignment. (Relationship: Assignment 1:1 Rubric)"
+        },
+        "associatedCourseId": {
+          "type": "string",
+          "description": "Reference to the Course this assignment is part of. (Relationship: Course 1:N Assignment)"
+        },
+        "associatedSubjectId": {
+          "type": "string",
+          "description": "Reference to the Subject this assignment is part of. (Relationship: Subject 1:N Assignment)"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "description",
+        "dueDate",
+        "maxScore",
+        "submissionType"
+      ]
+    },
+    "Rubric": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Rubric",
+      "type": "object",
+      "description": "Defines the grading criteria for an Assignment.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Rubric entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the rubric (e.g., 'Essay Rubric', 'Project Rubric')."
+        },
+        "description": {
+          "type": "string",
+          "description": "A description of the rubric's purpose."
+        },
+        "criteria": {
+          "type": "array",
+          "description": "An array defining the grading criteria, including description, points, and performance levels.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the rubric was created.",
+          "format": "date-time"
+        },
+        "authorId": {
+          "type": "string",
+          "description": "Reference to the User ID who created this rubric. (Relationship: User 1:N Rubric)"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "criteria",
+        "createdAt",
+        "authorId"
+      ]
+    },
+    "UserAssignmentSubmission": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "UserAssignmentSubmission",
+      "type": "object",
+      "description": "Records a learner's submission for an Assignment.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the UserAssignmentSubmission entity."
+        },
+        "assignmentId": {
+          "type": "string",
+          "description": "Reference to the Assignment this submission is for. (Relationship: Assignment 1:N UserAssignmentSubmission)"
+        },
+        "learnerId": {
+          "type": "string",
+          "description": "Reference to the User ID who submitted the assignment. (Relationship: User 1:N UserAssignmentSubmission)"
+        },
+        "submissionContent": {
+          "type": "string",
+          "description": "The actual submitted content (e.g., rich text, URL to file)."
+        },
+        "submittedAt": {
+          "type": "string",
+          "description": "Timestamp when the assignment was submitted.",
+          "format": "date-time"
+        },
+        "grade": {
+          "type": "number",
+          "description": "The score or grade received for the assignment."
+        },
+        "feedback": {
+          "type": "string",
+          "description": "Feedback provided by the teacher on the submission."
+        },
+        "gradedByUserId": {
+          "type": "string",
+          "description": "Reference to the User ID who graded the assignment. (Relationship: User 1:N UserAssignmentSubmission)"
+        },
+        "gradedAt": {
+          "type": "string",
+          "description": "Timestamp when the assignment was graded.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "assignmentId",
+        "learnerId",
+        "submissionContent",
+        "submittedAt"
+      ]
+    },
+    "UserQuizAttempt": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "UserQuizAttempt",
+      "type": "object",
+      "description": "Records a learner's attempt at a Quiz ContentItem.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the UserQuizAttempt entity."
+        },
+        "contentItemId": {
+          "type": "string",
+          "description": "Reference to the Quiz ContentItem that was attempted. (Relationship: ContentItem 1:N UserQuizAttempt)"
+        },
+        "learnerId": {
+          "type": "string",
+          "description": "Reference to the User ID who attempted the quiz. (Relationship: User 1:N UserQuizAttempt)"
+        },
+        "attemptNumber": {
+          "type": "number",
+          "description": "The number of the attempt (e.g., 1st, 2nd)."
+        },
+        "score": {
+          "type": "number",
+          "description": "The score achieved in this quiz attempt."
+        },
+        "maxScore": {
+          "type": "number",
+          "description": "The maximum possible score for this quiz."
+        },
+        "submittedAt": {
+          "type": "string",
+          "description": "Timestamp when the quiz was submitted.",
+          "format": "date-time"
+        },
+        "isCompleted": {
+          "type": "boolean",
+          "description": "Indicates if the quiz attempt was completed."
+        },
+        "answers": {
+          "type": "array",
+          "description": "An array storing the learner's answers for each question in the quiz.",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "contentItemId",
+        "learnerId",
+        "attemptNumber",
+        "score",
+        "maxScore",
+        "submittedAt",
+        "isCompleted"
+      ]
+    },
+    "UserContentProgress": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "UserContentProgress",
+      "type": "object",
+      "description": "Tracks a learner's progress on specific ContentItems, including completion status and time spent.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the UserContentProgress entity."
+        },
+        "learnerId": {
+          "type": "string",
+          "description": "Reference to the User ID of the learner. (Relationship: User 1:N UserContentProgress)"
+        },
+        "contentItemId": {
+          "type": "string",
+          "description": "Reference to the ContentItem being tracked. (Relationship: ContentItem 1:N UserContentProgress)"
+        },
+        "status": {
+          "type": "string",
+          "description": "The progress status (e.g., 'not_started', 'in_progress', 'completed')."
+        },
+        "progressPercentage": {
+          "type": "number",
+          "description": "The percentage of content completed (0-100)."
+        },
+        "timeSpentSeconds": {
+          "type": "number",
+          "description": "Total time spent on this content item in seconds."
+        },
+        "lastAccessedAt": {
+          "type": "string",
+          "description": "Timestamp when the content item was last accessed by the learner.",
+          "format": "date-time"
+        },
+        "completedAt": {
+          "type": "string",
+          "description": "Timestamp when the content item was marked as completed.",
+          "format": "date-time"
+        },
+        "videoWatchPercentage": {
+          "type": "number",
+          "description": "For video content, the percentage of the video watched."
+        },
+        "readingSpeedWPM": {
+          "type": "number",
+          "description": "Learner's reading speed for text content, in words per minute."
+        }
+      },
+      "required": [
+        "id",
+        "learnerId",
+        "contentItemId",
+        "status",
+        "progressPercentage",
+        "timeSpentSeconds",
+        "lastAccessedAt"
+      ]
+    },
+    "Achievement": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Achievement",
+      "type": "object",
+      "description": "Defines an achievement, badge, or award that learners can earn.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Achievement entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the achievement (e.g., 'First Lesson Complete', 'Subject Master')."
+        },
+        "description": {
+          "type": "string",
+          "description": "A description of how to earn the achievement and its significance."
+        },
+        "type": {
+          "type": "string",
+          "description": "The category of achievement (e.g., 'Completion', 'Skill', 'Engagement', 'Challenge', 'Secret', 'Custom')."
+        },
+        "iconUrl": {
+          "type": "string",
+          "description": "URL to the icon or image representing the achievement.",
+          "format": "uri"
+        },
+        "xpReward": {
+          "type": "number",
+          "description": "The amount of XP awarded for earning this achievement."
+        },
+        "currencyReward": {
+          "type": "number",
+          "description": "The amount of virtual currency awarded for earning this achievement."
+        },
+        "isSecret": {
+          "type": "boolean",
+          "description": "Indicates if the achievement is hidden until unlocked."
+        },
+        "criteria": {
+          "type": "string",
+          "description": "Rules or conditions (e.g., 'complete X lessons', 'score Y% on Z quizzes') for unlocking the achievement (can be a JSON string or rule DSL)."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "description",
+        "type",
+        "iconUrl",
+        "xpReward"
+      ]
+    },
+    "UserAchievement": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "UserAchievement",
+      "type": "object",
+      "description": "Records an achievement earned by a specific learner.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the UserAchievement entity."
+        },
+        "learnerId": {
+          "type": "string",
+          "description": "Reference to the User ID of the learner. (Relationship: User 1:N UserAchievement)"
+        },
+        "achievementId": {
+          "type": "string",
+          "description": "Reference to the Achievement that was earned. (Relationship: Achievement 1:N UserAchievement)"
+        },
+        "achievedAt": {
+          "type": "string",
+          "description": "Timestamp when the achievement was earned.",
+          "format": "date-time"
+        },
+        "isManualAward": {
+          "type": "boolean",
+          "description": "Indicates if the achievement was manually awarded by a teacher/admin."
+        }
+      },
+      "required": [
+        "id",
+        "learnerId",
+        "achievementId",
+        "achievedAt"
+      ]
+    },
+    "Quest": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Quest",
+      "type": "object",
+      "description": "Defines a gamified task or challenge that learners can undertake.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Quest entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the quest (e.g., 'Daily Lesson Challenge', 'Master the Cell')."
+        },
+        "description": {
+          "type": "string",
+          "description": "A description of the quest objectives."
+        },
+        "type": {
+          "type": "string",
+          "description": "The type of quest (e.g., 'Daily', 'Weekly', 'Epic', 'Seasonal')."
+        },
+        "rewardXp": {
+          "type": "number",
+          "description": "The amount of XP awarded upon quest completion."
+        },
+        "rewardCurrencyAmount": {
+          "type": "number",
+          "description": "The amount of virtual currency awarded upon quest completion."
+        },
+        "rewardCurrencyType": {
+          "type": "string",
+          "description": "The type of virtual currency awarded (e.g., 'MathCoins', 'ScienceCrystals')."
+        },
+        "conditions": {
+          "type": "string",
+          "description": "A structured definition of the conditions required to complete the quest (e.g., 'complete 3 lessons', 'score 80%+ on 2 quizzes')."
+        },
+        "startDate": {
+          "type": "string",
+          "description": "The start date from which the quest is active.",
+          "format": "date-time"
+        },
+        "endDate": {
+          "type": "string",
+          "description": "The end date by which the quest must be completed.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "description",
+        "type",
+        "conditions"
+      ]
+    },
+    "UserQuest": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "UserQuest",
+      "type": "object",
+      "description": "Records a learner's progress and status for an ongoing or completed Quest.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the UserQuest entity."
+        },
+        "learnerId": {
+          "type": "string",
+          "description": "Reference to the User ID of the learner. (Relationship: User 1:N UserQuest)"
+        },
+        "questId": {
+          "type": "string",
+          "description": "Reference to the Quest being tracked. (Relationship: Quest 1:N UserQuest)"
+        },
+        "status": {
+          "type": "string",
+          "description": "The current status of the quest for the learner (e.g., 'in_progress', 'completed', 'failed')."
+        },
+        "progressData": {
+          "type": "string",
+          "description": "JSON string storing specific progress details for the quest's conditions (e.g., 'lessons_completed: 2/3')."
+        },
+        "startedAt": {
+          "type": "string",
+          "description": "Timestamp when the learner started the quest.",
+          "format": "date-time"
+        },
+        "completedAt": {
+          "type": "string",
+          "description": "Timestamp when the learner completed the quest.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "learnerId",
+        "questId",
+        "status",
+        "startedAt"
+      ]
+    },
+    "UserCurrency": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "UserCurrency",
+      "type": "object",
+      "description": "Stores a learner's balance for various virtual currencies, including XP.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the UserCurrency entity."
+        },
+        "learnerId": {
+          "type": "string",
+          "description": "Reference to the User ID of the learner. (Relationship: User 1:N UserCurrency)"
+        },
+        "currencyType": {
+          "type": "string",
+          "description": "The type of currency (e.g., 'XP', 'MathCoins', 'ScienceCrystals')."
+        },
+        "amount": {
+          "type": "number",
+          "description": "The current amount of this currency held by the learner."
+        },
+        "lastUpdatedAt": {
+          "type": "string",
+          "description": "Timestamp when this currency amount was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "learnerId",
+        "currencyType",
+        "amount",
+        "lastUpdatedAt"
+      ]
+    },
+    "Level": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Level",
+      "type": "object",
+      "description": "Defines global experience levels for learners based on accumulated XP.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Level entity."
+        },
+        "levelNumber": {
+          "type": "number",
+          "description": "The numerical level (e.g., 1, 2, 3)."
+        },
+        "xpThreshold": {
+          "type": "number",
+          "description": "The total XP required to reach this level."
+        },
+        "title": {
+          "type": "string",
+          "description": "An honorific title associated with this level (e.g., 'Novice Learner', 'Apprentice Scholar')."
+        },
+        "rewardVirtualItemIds": {
+          "type": "array",
+          "description": "References to VirtualItem IDs awarded upon reaching this level. (Relationship: VirtualItem N:N Level)",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "levelNumber",
+        "xpThreshold",
+        "title"
+      ]
+    },
+    "Rank": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Rank",
+      "type": "object",
+      "description": "Defines subject-specific ranks that learners can achieve.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Rank entity."
+        },
+        "subjectId": {
+          "type": "string",
+          "description": "Reference to the Subject this rank belongs to. (Relationship: Subject 1:N Rank)"
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the rank (e.g., 'Novice', 'Practitioner', 'Master')."
+        },
+        "description": {
+          "type": "string",
+          "description": "A description of what it means to achieve this rank."
+        },
+        "xpThreshold": {
+          "type": "number",
+          "description": "The XP required within the specific subject to reach this rank."
+        },
+        "orderIndex": {
+          "type": "number",
+          "description": "The hierarchical order of the rank within the subject."
+        }
+      },
+      "required": [
+        "id",
+        "subjectId",
+        "name",
+        "xpThreshold",
+        "orderIndex"
+      ]
+    },
+    "Streak": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Streak",
+      "type": "object",
+      "description": "Tracks a learner's consecutive days of activity on the platform.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Streak entity."
+        },
+        "learnerId": {
+          "type": "string",
+          "description": "Reference to the User ID of the learner. (Relationship: User 1:N Streak)"
+        },
+        "currentStreakDays": {
+          "type": "number",
+          "description": "The current number of consecutive days of activity."
+        },
+        "longestStreakDays": {
+          "type": "number",
+          "description": "The longest streak achieved by the learner."
+        },
+        "lastActivityDate": {
+          "type": "string",
+          "description": "The date of the last recorded activity for streak calculation.",
+          "format": "date"
+        }
+      },
+      "required": [
+        "id",
+        "learnerId",
+        "currentStreakDays",
+        "longestStreakDays",
+        "lastActivityDate"
+      ]
+    },
+    "LeaderboardEntry": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "LeaderboardEntry",
+      "type": "object",
+      "description": "Represents a user's score and rank on a specific leaderboard.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the LeaderboardEntry entity."
+        },
+        "learnerId": {
+          "type": "string",
+          "description": "Reference to the User ID of the learner. (Relationship: User 1:N LeaderboardEntry)"
+        },
+        "leaderboardType": {
+          "type": "string",
+          "description": "The type of leaderboard (e.g., 'global_xp', 'class_subject_quiz_score', 'weekly_activity')."
+        },
+        "targetEntityId": {
+          "type": "string",
+          "description": "Reference to the ID of the entity the leaderboard is scoped to (e.g., CourseId for class leaderboard, SubjectId for subject leaderboard). Can be null for global leaderboards."
+        },
+        "score": {
+          "type": "number",
+          "description": "The score or metric used for ranking on this leaderboard."
+        },
+        "rank": {
+          "type": "number",
+          "description": "The current rank of the learner on this leaderboard."
+        },
+        "lastUpdatedAt": {
+          "type": "string",
+          "description": "Timestamp when this leaderboard entry was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "learnerId",
+        "leaderboardType",
+        "score",
+        "rank",
+        "lastUpdatedAt"
+      ]
+    },
+    "VirtualItem": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "VirtualItem",
+      "type": "object",
+      "description": "Defines virtual items available in the platform's economy (e.g., avatar cosmetics, power-ups).",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the VirtualItem entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the virtual item."
+        },
+        "description": {
+          "type": "string",
+          "description": "A description of the item and its use or appearance."
+        },
+        "type": {
+          "type": "string",
+          "description": "The category of item (e.g., 'avatar_outfit', 'avatar_accessory', 'pet', 'power_up', 'profile_theme', 'bonus_content')."
+        },
+        "cost": {
+          "type": "number",
+          "description": "The cost of the item in the primary virtual currency."
+        },
+        "currencyType": {
+          "type": "string",
+          "description": "The type of currency required to purchase this item."
+        },
+        "imageUrl": {
+          "type": "string",
+          "description": "URL to the image representing the virtual item.",
+          "format": "uri"
+        },
+        "effectData": {
+          "type": "string",
+          "description": "JSON string describing any special effects or properties of the item (e.g., power-up duration, XP boost percentage)."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "description",
+        "type",
+        "cost",
+        "currencyType",
+        "imageUrl"
+      ]
+    },
+    "UserVirtualItem": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "UserVirtualItem",
+      "type": "object",
+      "description": "Records virtual items owned by a specific learner.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the UserVirtualItem entity."
+        },
+        "learnerId": {
+          "type": "string",
+          "description": "Reference to the User ID of the learner. (Relationship: User 1:N UserVirtualItem)"
+        },
+        "virtualItemId": {
+          "type": "string",
+          "description": "Reference to the VirtualItem that is owned. (Relationship: VirtualItem 1:N UserVirtualItem)"
+        },
+        "acquiredAt": {
+          "type": "string",
+          "description": "Timestamp when the item was acquired.",
+          "format": "date-time"
+        },
+        "isEquipped": {
+          "type": "boolean",
+          "description": "Indicates if the item is currently equipped or active (e.g., avatar outfit, profile theme)."
+        },
+        "quantity": {
+          "type": "number",
+          "description": "The quantity of this item owned, if stackable (e.g., hint tokens)."
+        }
+      },
+      "required": [
+        "id",
+        "learnerId",
+        "virtualItemId",
+        "acquiredAt",
+        "isEquipped"
+      ]
+    },
+    "DiscussionThread": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "DiscussionThread",
+      "type": "object",
+      "description": "Represents a top-level discussion thread in community forums.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the DiscussionThread entity."
+        },
+        "title": {
+          "type": "string",
+          "description": "The title of the discussion thread."
+        },
+        "description": {
+          "type": "string",
+          "description": "An initial message or context for the thread."
+        },
+        "authorId": {
+          "type": "string",
+          "description": "Reference to the User ID who started the thread. (Relationship: User 1:N DiscussionThread)"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the thread was created.",
+          "format": "date-time"
+        },
+        "lastActivityAt": {
+          "type": "string",
+          "description": "Timestamp of the most recent post or reply in the thread.",
+          "format": "date-time"
+        },
+        "courseId": {
+          "type": "string",
+          "description": "Reference to the Course this thread is associated with (optional). (Relationship: Course 1:N DiscussionThread)"
+        },
+        "subjectId": {
+          "type": "string",
+          "description": "Reference to the Subject this thread is associated with (optional). (Relationship: Subject 1:N DiscussionThread)"
+        },
+        "topicId": {
+          "type": "string",
+          "description": "Reference to the Topic this thread is associated with (optional). (Relationship: Topic 1:N DiscussionThread)"
+        },
+        "isLocked": {
+          "type": "boolean",
+          "description": "Indicates if the thread is locked, preventing further replies."
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "authorId",
+        "createdAt",
+        "lastActivityAt"
+      ]
+    },
+    "DiscussionPost": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "DiscussionPost",
+      "type": "object",
+      "description": "Represents an individual post or reply within a DiscussionThread.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the DiscussionPost entity."
+        },
+        "threadId": {
+          "type": "string",
+          "description": "Reference to the DiscussionThread this post belongs to. (Relationship: DiscussionThread 1:N DiscussionPost)"
+        },
+        "authorId": {
+          "type": "string",
+          "description": "Reference to the User ID who authored the post. (Relationship: User 1:N DiscussionPost)"
+        },
+        "content": {
+          "type": "string",
+          "description": "The rich text content of the post."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the post was created.",
+          "format": "date-time"
+        },
+        "parentId": {
+          "type": "string",
+          "description": "Reference to the parent DiscussionPost ID if this is a reply. (Relationship: DiscussionPost 1:N DiscussionPost)"
+        },
+        "isEdited": {
+          "type": "boolean",
+          "description": "Indicates if the post has been edited since its original creation."
+        },
+        "editedAt": {
+          "type": "string",
+          "description": "Timestamp when the post was last edited.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "threadId",
+        "authorId",
+        "content",
+        "createdAt"
+      ]
+    },
+    "StudyGroup": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "StudyGroup",
+      "type": "object",
+      "description": "Represents a private study group for collaborative learning.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the StudyGroup entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the study group."
+        },
+        "description": {
+          "type": "string",
+          "description": "A description of the group's focus or purpose."
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "Reference to the User ID who created and owns the group. (Relationship: User 1:N StudyGroup)"
+        },
+        "courseId": {
+          "type": "string",
+          "description": "Reference to the Course this study group is primarily associated with (optional). (Relationship: Course 1:N StudyGroup)"
+        },
+        "subjectId": {
+          "type": "string",
+          "description": "Reference to the Subject this study group is primarily associated with (optional). (Relationship: Subject 1:N StudyGroup)"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the study group was created.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "ownerId",
+        "createdAt"
+      ]
+    },
+    "StudyGroupMembership": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "StudyGroupMembership",
+      "type": "object",
+      "description": "Links a User to a StudyGroup, defining their role within it.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the StudyGroupMembership entity."
+        },
+        "studyGroupId": {
+          "type": "string",
+          "description": "Reference to the StudyGroup. (Relationship: StudyGroup 1:N StudyGroupMembership)"
+        },
+        "learnerId": {
+          "type": "string",
+          "description": "Reference to the User ID who is a member of the group. (Relationship: User 1:N StudyGroupMembership)"
+        },
+        "role": {
+          "type": "string",
+          "description": "The role of the member within the group (e.g., 'member', 'admin', 'moderator')."
+        },
+        "joinedAt": {
+          "type": "string",
+          "description": "Timestamp when the user joined the group.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "studyGroupId",
+        "learnerId",
+        "role",
+        "joinedAt"
+      ]
+    },
+    "Friendship": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Friendship",
+      "type": "object",
+      "description": "Records a friendship connection between two users.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Friendship entity."
+        },
+        "userId1": {
+          "type": "string",
+          "description": "Reference to the User ID of the first user in the friendship. (Relationship: User N:N User)"
+        },
+        "userId2": {
+          "type": "string",
+          "description": "Reference to the User ID of the second user in the friendship. (Relationship: User N:N User)"
+        },
+        "status": {
+          "type": "string",
+          "description": "The status of the friendship (e.g., 'pending', 'accepted', 'blocked')."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the friendship request was created.",
+          "format": "date-time"
+        },
+        "acceptedAt": {
+          "type": "string",
+          "description": "Timestamp when the friendship request was accepted.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId1",
+        "userId2",
+        "status",
+        "createdAt"
+      ]
+    },
+    "LiveSession": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "LiveSession",
+      "type": "object",
+      "description": "Represents a scheduled live online session or virtual classroom.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the LiveSession entity."
+        },
+        "title": {
+          "type": "string",
+          "description": "The title of the live session."
+        },
+        "description": {
+          "type": "string",
+          "description": "A description of the session content or agenda."
+        },
+        "hostId": {
+          "type": "string",
+          "description": "Reference to the User ID of the teacher/instructor hosting the session. (Relationship: User 1:N LiveSession)"
+        },
+        "scheduledAt": {
+          "type": "string",
+          "description": "The scheduled start date and time of the session.",
+          "format": "date-time"
+        },
+        "durationMinutes": {
+          "type": "number",
+          "description": "The planned duration of the session in minutes."
+        },
+        "meetingLink": {
+          "type": "string",
+          "description": "The URL to join the live meeting (e.g., Zoom, Google Meet link).",
+          "format": "uri"
+        },
+        "recordingLink": {
+          "type": "string",
+          "description": "The URL to the session recording, if available.",
+          "format": "uri"
+        },
+        "courseId": {
+          "type": "string",
+          "description": "Reference to the Course this session is associated with. (Relationship: Course 1:N LiveSession)"
+        },
+        "subjectId": {
+          "type": "string",
+          "description": "Reference to the Subject this session is associated with. (Relationship: Subject 1:N LiveSession)"
+        },
+        "attendeeIds": {
+          "type": "array",
+          "description": "References to User IDs of learners expected to attend. (Relationship: User N:N LiveSession)",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "hostId",
+        "scheduledAt",
+        "durationMinutes",
+        "meetingLink",
+        "courseId",
+        "subjectId"
+      ]
+    },
+    "ReviewSchedule": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "ReviewSchedule",
+      "type": "object",
+      "description": "Manages the spaced repetition schedule for a learner on a specific ContentItem or concept.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the ReviewSchedule entity."
+        },
+        "learnerId": {
+          "type": "string",
+          "description": "Reference to the User ID of the learner. (Relationship: User 1:N ReviewSchedule)"
+        },
+        "contentItemId": {
+          "type": "string",
+          "description": "Reference to the ContentItem or Flashcard to be reviewed. (Relationship: ContentItem 1:N ReviewSchedule / Flashcard 1:N ReviewSchedule)"
+        },
+        "nextReviewDate": {
+          "type": "string",
+          "description": "The calculated date for the next optimal review.",
+          "format": "date-time"
+        },
+        "reviewIntervalDays": {
+          "type": "number",
+          "description": "The current interval in days for subsequent reviews based on spaced repetition algorithm."
+        },
+        "easeFactor": {
+          "type": "number",
+          "description": "A factor indicating the difficulty for the learner, influencing review intervals."
+        },
+        "lastReviewedAt": {
+          "type": "string",
+          "description": "Timestamp of the last review session for this item.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "learnerId",
+        "contentItemId",
+        "nextReviewDate",
+        "reviewIntervalDays",
+        "easeFactor"
+      ]
+    },
+    "Flashcard": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Flashcard",
+      "type": "object",
+      "description": "Represents a digital flashcard for key concepts, often linked to content for review.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Flashcard entity."
+        },
+        "topicId": {
+          "type": "string",
+          "description": "Reference to the Topic this flashcard is associated with. (Relationship: Topic 1:N Flashcard)"
+        },
+        "question": {
+          "type": "string",
+          "description": "The question or prompt on the flashcard."
+        },
+        "answer": {
+          "type": "string",
+          "description": "The answer or detailed explanation on the back of the flashcard."
+        },
+        "contentItemId": {
+          "type": "string",
+          "description": "Optional reference to the ContentItem from which this flashcard was derived. (Relationship: ContentItem 1:N Flashcard)"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the flashcard was created.",
+          "format": "date-time"
+        },
+        "authorId": {
+          "type": "string",
+          "description": "Reference to the User ID who created this flashcard. (Relationship: User 1:N Flashcard)"
+        }
+      },
+      "required": [
+        "id",
+        "topicId",
+        "question",
+        "answer",
+        "createdAt"
+      ]
+    },
+    "OrganizationCustomTaxonomy": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "OrganizationCustomTaxonomy",
+      "type": "object",
+      "description": "Allows organizations to define custom naming conventions for educational hierarchy levels (e.g., 'Class' instead of 'Course').",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the OrganizationCustomTaxonomy entity."
+        },
+        "organizationId": {
+          "type": "string",
+          "description": "Reference to the Organization for which this taxonomy applies. (Relationship: Organization 1:N OrganizationCustomTaxonomy)"
+        },
+        "level": {
+          "type": "string",
+          "description": "The educational hierarchy level being customized (e.g., 'Course', 'Subject', 'Topic')."
+        },
+        "customName": {
+          "type": "string",
+          "description": "The custom name to use for this level (e.g., 'Class', 'Form', 'Unit')."
+        }
+      },
+      "required": [
+        "id",
+        "organizationId",
+        "level",
+        "customName"
+      ]
+    },
+    "Notification": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Notification",
+      "type": "object",
+      "description": "Represents a notification sent to a user.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Notification entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the User ID who is the recipient of the notification. (Relationship: User 1:N Notification)"
+        },
+        "message": {
+          "type": "string",
+          "description": "The content of the notification message."
+        },
+        "type": {
+          "type": "string",
+          "description": "The type of notification (e.g., 'achievement_unlocked', 'assignment_due', 'new_post', 'system_alert')."
+        },
+        "isRead": {
+          "type": "boolean",
+          "description": "Indicates if the notification has been read by the user."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the notification was created.",
+          "format": "date-time"
+        },
+        "linkUrl": {
+          "type": "string",
+          "description": "An optional URL that the notification links to.",
+          "format": "uri"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "message",
+        "type",
+        "isRead",
+        "createdAt"
+      ]
+    },
+    "UserGoal": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "UserGoal",
+      "type": "object",
+      "description": "Represents a personal learning goal set by a learner.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the UserGoal entity."
+        },
+        "learnerId": {
+          "type": "string",
+          "description": "Reference to the User ID of the learner who set the goal. (Relationship: User 1:N UserGoal)"
+        },
+        "description": {
+          "type": "string",
+          "description": "A description of the personal learning goal."
+        },
+        "targetDate": {
+          "type": "string",
+          "description": "The target completion date for the goal.",
+          "format": "date"
+        },
+        "status": {
+          "type": "string",
+          "description": "The current status of the goal (e.g., 'active', 'achieved', 'abandoned')."
+        },
+        "progress": {
+          "type": "string",
+          "description": "JSON string or descriptive text tracking current progress towards the goal."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the goal was created.",
+          "format": "date-time"
+        },
+        "achievedAt": {
+          "type": "string",
+          "description": "Timestamp when the goal was achieved.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "learnerId",
+        "description",
+        "targetDate",
+        "status",
+        "createdAt"
+      ]
+    },
+    "Certification": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Certification",
+      "type": "object",
+      "description": "Defines a digital certificate awarded upon completion of a course or program.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Certification entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the certification (e.g., 'Advanced Algebra Certificate')."
+        },
+        "description": {
+          "type": "string",
+          "description": "A description of what the certification signifies."
+        },
+        "issuer": {
+          "type": "string",
+          "description": "The name of the issuing body (e.g., 'EdJourney Academy', 'University of Learning')."
+        },
+        "courseId": {
+          "type": "string",
+          "description": "Reference to the Course for which this certification is awarded. (Relationship: Course 1:N Certification)"
+        },
+        "templateUrl": {
+          "type": "string",
+          "description": "URL to the template used for generating the certificate document.",
+          "format": "uri"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "description",
+        "issuer",
+        "courseId"
+      ]
+    },
+    "UserCertification": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "UserCertification",
+      "type": "object",
+      "description": "Records a specific certification awarded to a learner.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the UserCertification entity."
+        },
+        "learnerId": {
+          "type": "string",
+          "description": "Reference to the User ID of the learner who earned the certification. (Relationship: User 1:N UserCertification)"
+        },
+        "certificationId": {
+          "type": "string",
+          "description": "Reference to the Certification definition. (Relationship: Certification 1:N UserCertification)"
+        },
+        "issueDate": {
+          "type": "string",
+          "description": "The date when the certification was issued.",
+          "format": "date"
+        },
+        "certificateUrl": {
+          "type": "string",
+          "description": "URL to the learner's specific digital certificate document.",
+          "format": "uri"
+        },
+        "blockchainHash": {
+          "type": "string",
+          "description": "Optional hash for blockchain-verified achievements."
+        }
+      },
+      "required": [
+        "id",
+        "learnerId",
+        "certificationId",
+        "issueDate",
+        "certificateUrl"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/platformAdmins/{adminId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Collection for platform-wide administrators. The existence of a document with a userId here grants global admin privileges. Adheres to DBAC 'Existence over Content'.",
+          "params": [
+            {
+              "name": "adminId",
+              "description": "The unique ID of the user who is a platform administrator (matches request.auth.uid)."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/organizations/{organizationId}",
+        "definition": {
+          "entityName": "Organization",
+          "schema": {
+            "$ref": "#/backend/entities/Organization"
+          },
+          "description": "Top-level collection for organizations (e.g., schools, institutions).",
+          "params": [
+            {
+              "name": "organizationId",
+              "description": "The unique ID of the organization."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/organizations/{organizationId}/admins/{adminId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Collection for administrators within a specific organization. The existence of a document for a userId here grants organizational admin privileges. Adheres to DBAC 'Existence over Content'.",
+          "params": [
+            {
+              "name": "organizationId",
+              "description": "The unique ID of the organization."
+            },
+            {
+              "name": "adminId",
+              "description": "The unique ID of the user who is an administrator for this organization (matches request.auth.uid)."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/organizations/{organizationId}/teachers/{teacherId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Collection for teachers within a specific organization. Existence grants teacher role for the organization. Adheres to DBAC 'Existence over Content'.",
+          "params": [
+            {
+              "name": "organizationId",
+              "description": "The unique ID of the organization."
+            },
+            {
+              "name": "teacherId",
+              "description": "The unique ID of the user who is a teacher for this organization (matches request.auth.uid)."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/organizations/{organizationId}/parents/{parentId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Collection for parents within a specific organization. Existence grants parent role for the organization. Adheres to DBAC 'Existence over Content'.",
+          "params": [
+            {
+              "name": "organizationId",
+              "description": "The unique ID of the organization."
+            },
+            {
+              "name": "parentId",
+              "description": "The unique ID of the user who is a parent for this organization (matches request.auth.uid)."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/organizations/{organizationId}/learners/{learnerId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Collection for learners within a specific organization. Existence grants learner role for the organization. Adheres to DBAC 'Existence over Content'.",
+          "params": [
+            {
+              "name": "organizationId",
+              "description": "The unique ID of the organization."
+            },
+            {
+              "name": "learnerId",
+              "description": "The unique ID of the user who is a learner for this organization (matches request.auth.uid)."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Collection for general user profiles. Includes denormalized 'organizationId', 'parentUserIds', and 'childUserIds' for authorization independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique ID of the user (matches request.auth.uid)."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/friendships/{friendUserId}",
+        "definition": {
+          "entityName": "Friendship",
+          "schema": {
+            "$ref": "#/backend/entities/Friendship"
+          },
+          "description": "Subcollection for a user's friendships. Entries are duplicated for bidirectional access (e.g., user1/friendships/user2 and user2/friendships/user1). Includes denormalized 'userId1', 'userId2', and 'status'.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique ID of the user whose friendship list this is."
+            },
+            {
+              "name": "friendUserId",
+              "description": "The unique ID of the friend user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/notifications/{notificationId}",
+        "definition": {
+          "entityName": "Notification",
+          "schema": {
+            "$ref": "#/backend/entities/Notification"
+          },
+          "description": "Subcollection for a user's notifications. Path-based ownership ensures privacy.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique ID of the user who receives the notification."
+            },
+            {
+              "name": "notificationId",
+              "description": "The unique ID of the notification."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{learnerId}/goals/{userGoalId}",
+        "definition": {
+          "entityName": "UserGoal",
+          "schema": {
+            "$ref": "#/backend/entities/UserGoal"
+          },
+          "description": "Subcollection for a learner's personal learning goals. Includes denormalized 'learnerOrganizationId' and 'learnerParentUserIds' for authorization independence.",
+          "params": [
+            {
+              "name": "learnerId",
+              "description": "The unique ID of the learner."
+            },
+            {
+              "name": "userGoalId",
+              "description": "The unique ID of the user goal."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{learnerId}/currency/{currencyType}",
+        "definition": {
+          "entityName": "UserCurrency",
+          "schema": {
+            "$ref": "#/backend/entities/UserCurrency"
+          },
+          "description": "Subcollection for a learner's virtual currency balances. Uses 'currencyType' as document ID. Includes denormalized 'learnerOrganizationId' and 'learnerParentUserIds' for authorization independence.",
+          "params": [
+            {
+              "name": "learnerId",
+              "description": "The unique ID of the learner."
+            },
+            {
+              "name": "currencyType",
+              "description": "The type of virtual currency (e.g., 'XP', 'MathCoins')."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{learnerId}/streak/current",
+        "definition": {
+          "entityName": "Streak",
+          "schema": {
+            "$ref": "#/backend/entities/Streak"
+          },
+          "description": "Subcollection for a learner's streak data, with a single document named 'current'. Includes denormalized 'learnerOrganizationId' and 'learnerParentUserIds' for authorization independence.",
+          "params": [
+            {
+              "name": "learnerId",
+              "description": "The unique ID of the learner."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{learnerId}/achievements/{userAchievementId}",
+        "definition": {
+          "entityName": "UserAchievement",
+          "schema": {
+            "$ref": "#/backend/entities/UserAchievement"
+          },
+          "description": "Subcollection for a learner's earned achievements. Includes denormalized 'achievementOrganizationId', 'learnerOrganizationId', and 'learnerParentUserIds' for authorization independence.",
+          "params": [
+            {
+              "name": "learnerId",
+              "description": "The unique ID of the learner."
+            },
+            {
+              "name": "userAchievementId",
+              "description": "The unique ID of the user achievement."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{learnerId}/quests/{userQuestId}",
+        "definition": {
+          "entityName": "UserQuest",
+          "schema": {
+            "$ref": "#/backend/entities/UserQuest"
+          },
+          "description": "Subcollection for a learner's quest progress. Includes denormalized 'questOrganizationId', 'learnerOrganizationId', and 'learnerParentUserIds' for authorization independence.",
+          "params": [
+            {
+              "name": "learnerId",
+              "description": "The unique ID of the learner."
+            },
+            {
+              "name": "userQuestId",
+              "description": "The unique ID of the user quest."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{learnerId}/virtualItems/{userVirtualItemId}",
+        "definition": {
+          "entityName": "UserVirtualItem",
+          "schema": {
+            "$ref": "#/backend/entities/UserVirtualItem"
+          },
+          "description": "Subcollection for a learner's owned virtual items. Includes denormalized 'learnerOrganizationId' and 'learnerParentUserIds' for authorization independence.",
+          "params": [
+            {
+              "name": "learnerId",
+              "description": "The unique ID of the learner."
+            },
+            {
+              "name": "userVirtualItemId",
+              "description": "The unique ID of the user's virtual item."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{learnerId}/certifications/{userCertificationId}",
+        "definition": {
+          "entityName": "UserCertification",
+          "schema": {
+            "$ref": "#/backend/entities/UserCertification"
+          },
+          "description": "Subcollection for a learner's earned certifications. Includes denormalized 'certificationCourseId', 'certificationOrganizationId', 'certificationCourseTeacherIds', 'learnerOrganizationId', and 'learnerParentUserIds' for authorization independence.",
+          "params": [
+            {
+              "name": "learnerId",
+              "description": "The unique ID of the learner."
+            },
+            {
+              "name": "userCertificationId",
+              "description": "The unique ID of the user certification."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{learnerId}/contentProgress/{userContentProgressId}",
+        "definition": {
+          "entityName": "UserContentProgress",
+          "schema": {
+            "$ref": "#/backend/entities/UserContentProgress"
+          },
+          "description": "Subcollection for a learner's content progress. Includes denormalized 'learnerOrganizationId', 'learnerParentUserIds', 'contentItemOrganizationId', 'contentItemCourseId', and 'contentItemCourseTeacherIds' for authorization independence and QAPs.",
+          "params": [
+            {
+              "name": "learnerId",
+              "description": "The unique ID of the learner."
+            },
+            {
+              "name": "userContentProgressId",
+              "description": "The unique ID of the user content progress entry."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{learnerId}/reviewSchedules/{contentItemId}",
+        "definition": {
+          "entityName": "ReviewSchedule",
+          "schema": {
+            "$ref": "#/backend/entities/ReviewSchedule"
+          },
+          "description": "Subcollection for a learner's spaced repetition review schedule, using 'contentItemId' as document ID. Includes denormalized 'learnerOrganizationId', 'learnerParentUserIds', 'contentItemOrganizationId', 'contentItemCourseId', and 'contentItemCourseTeacherIds' for authorization independence.",
+          "params": [
+            {
+              "name": "learnerId",
+              "description": "The unique ID of the learner."
+            },
+            {
+              "name": "contentItemId",
+              "description": "The unique ID of the ContentItem being reviewed."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/organizations/{organizationId}/customTaxonomies/{level}",
+        "definition": {
+          "entityName": "OrganizationCustomTaxonomy",
+          "schema": {
+            "$ref": "#/backend/entities/OrganizationCustomTaxonomy"
+          },
+          "description": "Subcollection for an organization's custom naming conventions for educational levels. Uses 'level' as document ID. Path-based ownership with 'organizationId'.",
+          "params": [
+            {
+              "name": "organizationId",
+              "description": "The unique ID of the organization."
+            },
+            {
+              "name": "level",
+              "description": "The educational hierarchy level being customized (e.g., 'Course')."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/organizations/{organizationId}/courses/{courseId}",
+        "definition": {
+          "entityName": "Course",
+          "schema": {
+            "$ref": "#/backend/entities/Course"
+          },
+          "description": "Collection for courses offered by an organization. Includes denormalized 'teacherIds' and 'learnerIds' for authorization independence and QAPs.",
+          "params": [
+            {
+              "name": "organizationId",
+              "description": "The unique ID of the organization."
+            },
+            {
+              "name": "courseId",
+              "description": "The unique ID of the course."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/organizations/{organizationId}/courses/{courseId}/certifications/{certificationId}",
+        "definition": {
+          "entityName": "Certification",
+          "schema": {
+            "$ref": "#/backend/entities/Certification"
+          },
+          "description": "Subcollection for certifications awarded for a course. Includes denormalized 'organizationId' and 'courseTeacherIds' for authorization independence.",
+          "params": [
+            {
+              "name": "organizationId",
+              "description": "The unique ID of the organization."
+            },
+            {
+              "name": "courseId",
+              "description": "The unique ID of the course."
+            },
+            {
+              "name": "certificationId",
+              "description": "The unique ID of the certification."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/organizations/{organizationId}/courses/{courseId}/liveSessions/{liveSessionId}",
+        "definition": {
+          "entityName": "LiveSession",
+          "schema": {
+            "$ref": "#/backend/entities/LiveSession"
+          },
+          "description": "Subcollection for live sessions associated with a course. Includes denormalized 'organizationId', 'courseTeacherIds', and 'courseLearnerIds' for authorization independence and QAPs.",
+          "params": [
+            {
+              "name": "organizationId",
+              "description": "The unique ID of the organization."
+            },
+            {
+              "name": "courseId",
+              "description": "The unique ID of the course."
+            },
+            {
+              "name": "liveSessionId",
+              "description": "The unique ID of the live session."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/organizations/{organizationId}/courses/{courseId}/assignments/{assignmentId}",
+        "definition": {
+          "entityName": "Assignment",
+          "schema": {
+            "$ref": "#/backend/entities/Assignment"
+          },
+          "description": "Subcollection for assignments within a course. Includes denormalized 'organizationId', 'associatedCourseTeacherIds', and 'associatedCourseLearnerIds' for authorization independence and QAPs.",
+          "params": [
+            {
+              "name": "organizationId",
+              "description": "The unique ID of the organization."
+            },
+            {
+              "name": "courseId",
+              "description": "The unique ID of the course."
+            },
+            {
+              "name": "assignmentId",
+              "description": "The unique ID of the assignment."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/organizations/{organizationId}/courses/{courseId}/assignments/{assignmentId}/rubrics/{rubricId}",
+        "definition": {
+          "entityName": "Rubric",
+          "schema": {
+            "$ref": "#/backend/entities/Rubric"
+          },
+          "description": "Subcollection for rubrics associated with an assignment. Includes denormalized 'assignmentOrganizationId', 'assignmentCourseId', 'assignmentCourseTeacherIds', and 'assignmentAuthorId' for authorization independence.",
+          "params": [
+            {
+              "name": "organizationId",
+              "description": "The unique ID of the organization."
+            },
+            {
+              "name": "courseId",
+              "description": "The unique ID of the course."
+            },
+            {
+              "name": "assignmentId",
+              "description": "The unique ID of the assignment."
+            },
+            {
+              "name": "rubricId",
+              "description": "The unique ID of the rubric."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/organizations/{organizationId}/courses/{courseId}/assignments/{assignmentId}/userSubmissions/{submissionId}",
+        "definition": {
+          "entityName": "UserAssignmentSubmission",
+          "schema": {
+            "$ref": "#/backend/entities/UserAssignmentSubmission"
+          },
+          "description": "Subcollection for learner submissions to an assignment. Includes denormalized 'assignmentOrganizationId', 'assignmentCourseId', 'assignmentCourseTeacherIds', 'learnerId', 'learnerOrganizationId', and 'learnerParentUserIds' for authorization independence and QAPs.",
+          "params": [
+            {
+              "name": "organizationId",
+              "description": "The unique ID of the organization."
+            },
+            {
+              "name": "courseId",
+              "description": "The unique ID of the course."
+            },
+            {
+              "name": "assignmentId",
+              "description": "The unique ID of the assignment."
+            },
+            {
+              "name": "submissionId",
+              "description": "The unique ID of the user assignment submission."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/organizations/{organizationId}/courses/{courseId}/xpLeaderboardEntries/{entryId}",
+        "definition": {
+          "entityName": "LeaderboardEntry",
+          "schema": {
+            "$ref": "#/backend/entities/LeaderboardEntry"
+          },
+          "description": "Subcollection for course-specific XP leaderboard entries. Adheres to structural segregation for QAPs. Includes denormalized 'learnerId', 'learnerOrganizationId', 'learnerParentUserIds', 'targetEntityId', 'targetEntityCourseId', 'targetEntityOrganizationId', and 'targetEntityTeacherIds' for authorization independence.",
+          "params": [
+            {
+              "name": "organizationId",
+              "description": "The unique ID of the organization."
+            },
+            {
+              "name": "courseId",
+              "description": "The unique ID of the course."
+            },
+            {
+              "name": "entryId",
+              "description": "The unique ID of the leaderboard entry."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/organizations/{organizationId}/courses/{courseId}/subjects/{subjectId}",
+        "definition": {
+          "entityName": "Subject",
+          "schema": {
+            "$ref": "#/backend/entities/Subject"
+          },
+          "description": "Subcollection for subjects within a course. Includes denormalized 'organizationId', 'courseId', 'courseTeacherIds', and 'courseLearnerIds' for authorization independence and QAPs.",
+          "params": [
+            {
+              "name": "organizationId",
+              "description": "The unique ID of the organization."
+            },
+            {
+              "name": "courseId",
+              "description": "The unique ID of the course."
+            },
+            {
+              "name": "subjectId",
+              "description": "The unique ID of the subject."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/organizations/{organizationId}/courses/{courseId}/subjects/{subjectId}/ranks/{rankId}",
+        "definition": {
+          "entityName": "Rank",
+          "schema": {
+            "$ref": "#/backend/entities/Rank"
+          },
+          "description": "Subcollection for subject-specific ranks. Includes denormalized 'organizationId', 'courseId', and 'subjectCourseTeacherIds' for authorization independence.",
+          "params": [
+            {
+              "name": "organizationId",
+              "description": "The unique ID of the organization."
+            },
+            {
+              "name": "courseId",
+              "description": "The unique ID of the course."
+            },
+            {
+              "name": "subjectId",
+              "description": "The unique ID of the subject."
+            },
+            {
+              "name": "rankId",
+              "description": "The unique ID of the rank."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/organizations/{organizationId}/courses/{courseId}/subjects/{subjectId}/quizScoreLeaderboardEntries/{entryId}",
+        "definition": {
+          "entityName": "LeaderboardEntry",
+          "schema": {
+            "$ref": "#/backend/entities/LeaderboardEntry"
+          },
+          "description": "Subcollection for subject-specific quiz score leaderboard entries. Adheres to structural segregation for QAPs. Includes denormalized 'learnerId', 'learnerOrganizationId', 'learnerParentUserIds', 'targetEntityId', 'targetEntityCourseId', 'targetEntityOrganizationId', and 'targetEntityTeacherIds' for authorization independence.",
+          "params": [
+            {
+              "name": "organizationId",
+              "description": "The unique ID of the organization."
+            },
+            {
+              "name": "courseId",
+              "description": "The unique ID of the course."
+            },
+            {
+              "name": "subjectId",
+              "description": "The unique ID of the subject."
+            },
+            {
+              "name": "entryId",
+              "description": "The unique ID of the leaderboard entry."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/organizations/{organizationId}/courses/{courseId}/subjects/{subjectId}/topics/{topicId}",
+        "definition": {
+          "entityName": "Topic",
+          "schema": {
+            "$ref": "#/backend/entities/Topic"
+          },
+          "description": "Subcollection for topics within a subject. Includes denormalized 'organizationId', 'courseId', 'subjectId', 'courseTeacherIds', and 'courseLearnerIds' for authorization independence and QAPs.",
+          "params": [
+            {
+              "name": "organizationId",
+              "description": "The unique ID of the organization."
+            },
+            {
+              "name": "courseId",
+              "description": "The unique ID of the course."
+            },
+            {
+              "name": "subjectId",
+              "description": "The unique ID of the subject."
+            },
+            {
+              "name": "topicId",
+              "description": "The unique ID of the topic."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/organizations/{organizationId}/courses/{courseId}/subjects/{subjectId}/topics/{topicId}/flashcards/{flashcardId}",
+        "definition": {
+          "entityName": "Flashcard",
+          "schema": {
+            "$ref": "#/backend/entities/Flashcard"
+          },
+          "description": "Subcollection for flashcards within a topic. Includes denormalized 'organizationId', 'courseId', 'subjectId', 'topicCourseTeacherIds', 'topicCourseLearnerIds', and 'authorId' for authorization independence.",
+          "params": [
+            {
+              "name": "organizationId",
+              "description": "The unique ID of the organization."
+            },
+            {
+              "name": "courseId",
+              "description": "The unique ID of the course."
+            },
+            {
+              "name": "subjectId",
+              "description": "The unique ID of the subject."
+            },
+            {
+              "name": "topicId",
+              "description": "The unique ID of the topic."
+            },
+            {
+              "name": "flashcardId",
+              "description": "The unique ID of the flashcard."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/organizations/{organizationId}/courses/{courseId}/subjects/{subjectId}/topics/{topicId}/subtopics/{subtopicId}",
+        "definition": {
+          "entityName": "Subtopic",
+          "schema": {
+            "$ref": "#/backend/entities/Subtopic"
+          },
+          "description": "Subcollection for subtopics within a topic. Includes denormalized 'organizationId', 'courseId', 'subjectId', 'topicId', 'courseTeacherIds', and 'courseLearnerIds' for authorization independence and QAPs.",
+          "params": [
+            {
+              "name": "organizationId",
+              "description": "The unique ID of the organization."
+            },
+            {
+              "name": "courseId",
+              "description": "The unique ID of the course."
+            },
+            {
+              "name": "subjectId",
+              "description": "The unique ID of the subject."
+            },
+            {
+              "name": "topicId",
+              "description": "The unique ID of the topic."
+            },
+            {
+              "name": "subtopicId",
+              "description": "The unique ID of the subtopic."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/organizations/{organizationId}/courses/{courseId}/subjects/{subjectId}/topics/{topicId}/subtopics/{subtopicId}/contentItems/{contentItemId}",
+        "definition": {
+          "entityName": "ContentItem",
+          "schema": {
+            "$ref": "#/backend/entities/ContentItem"
+          },
+          "description": "Subcollection for content items within a subtopic. Includes denormalized 'organizationId', 'courseId', 'subjectId', 'topicId', 'subtopicId', 'courseTeacherIds', and 'courseLearnerIds' for authorization independence and QAPs.",
+          "params": [
+            {
+              "name": "organizationId",
+              "description": "The unique ID of the organization."
+            },
+            {
+              "name": "courseId",
+              "description": "The unique ID of the course."
+            },
+            {
+              "name": "subjectId",
+              "description": "The unique ID of the subject."
+            },
+            {
+              "name": "topicId",
+              "description": "The unique ID of the topic."
+            },
+            {
+              "name": "subtopicId",
+              "description": "The unique ID of the subtopic."
+            },
+            {
+              "name": "contentItemId",
+              "description": "The unique ID of the content item."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/organizations/{organizationId}/courses/{courseId}/subjects/{subjectId}/topics/{topicId}/subtopics/{subtopicId}/contentItems/{contentItemId}/versions/{contentVersionId}",
+        "definition": {
+          "entityName": "ContentVersion",
+          "schema": {
+            "$ref": "#/backend/entities/ContentVersion"
+          },
+          "description": "Subcollection for versions of a content item. Includes denormalized 'organizationId', 'courseId', 'subjectId', 'topicId', 'subtopicId', 'contentItemAuthorId', 'courseTeacherIds', and 'courseLearnerIds' for authorization independence.",
+          "params": [
+            {
+              "name": "organizationId",
+              "description": "The unique ID of the organization."
+            },
+            {
+              "name": "courseId",
+              "description": "The unique ID of the course."
+            },
+            {
+              "name": "subjectId",
+              "description": "The unique ID of the subject."
+            },
+            {
+              "name": "topicId",
+              "description": "The unique ID of the topic."
+            },
+            {
+              "name": "subtopicId",
+              "description": "The unique ID of the subtopic."
+            },
+            {
+              "name": "contentItemId",
+              "description": "The unique ID of the content item."
+            },
+            {
+              "name": "contentVersionId",
+              "description": "The unique ID of the content version."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/organizations/{organizationId}/courses/{courseId}/subjects/{subjectId}/topics/{topicId}/subtopics/{subtopicId}/contentItems/{contentItemId}/quizQuestions/{quizQuestionId}",
+        "definition": {
+          "entityName": "QuizQuestion",
+          "schema": {
+            "$ref": "#/backend/entities/QuizQuestion"
+          },
+          "description": "Subcollection for quiz questions within a quiz content item. Includes denormalized 'organizationId', 'courseId', 'subjectId', 'topicId', 'subtopicId', 'contentItemAuthorId', 'courseTeacherIds', and 'courseLearnerIds' for authorization independence and QAPs.",
+          "params": [
+            {
+              "name": "organizationId",
+              "description": "The unique ID of the organization."
+            },
+            {
+              "name": "courseId",
+              "description": "The unique ID of the course."
+            },
+            {
+              "name": "subjectId",
+              "description": "The unique ID of the subject."
+            },
+            {
+              "name": "topicId",
+              "description": "The unique ID of the topic."
+            },
+            {
+              "name": "subtopicId",
+              "description": "The unique ID of the subtopic."
+            },
+            {
+              "name": "contentItemId",
+              "description": "The unique ID of the quiz content item."
+            },
+            {
+              "name": "quizQuestionId",
+              "description": "The unique ID of the quiz question."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/organizations/{organizationId}/courses/{courseId}/subjects/{subjectId}/topics/{topicId}/subtopics/{subtopicId}/contentItems/{contentItemId}/quizAttempts/{userQuizAttemptId}",
+        "definition": {
+          "entityName": "UserQuizAttempt",
+          "schema": {
+            "$ref": "#/backend/entities/UserQuizAttempt"
+          },
+          "description": "Subcollection for learner attempts at a quiz content item. Includes denormalized 'contentItemOrganizationId', 'contentItemCourseId', 'contentItemCourseTeacherIds', 'learnerId', 'learnerOrganizationId', and 'learnerParentUserIds' for authorization independence and QAPs.",
+          "params": [
+            {
+              "name": "organizationId",
+              "description": "The unique ID of the organization."
+            },
+            {
+              "name": "courseId",
+              "description": "The unique ID of the course."
+            },
+            {
+              "name": "subjectId",
+              "description": "The unique ID of the subject."
+            },
+            {
+              "name": "topicId",
+              "description": "The unique ID of the topic."
+            },
+            {
+              "name": "subtopicId",
+              "description": "The unique ID of the subtopic."
+            },
+            {
+              "name": "contentItemId",
+              "description": "The unique ID of the quiz content item."
+            },
+            {
+              "name": "userQuizAttemptId",
+              "description": "The unique ID of the user's quiz attempt."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/organizations/{organizationId}/achievements/{achievementId}",
+        "definition": {
+          "entityName": "Achievement",
+          "schema": {
+            "$ref": "#/backend/entities/Achievement"
+          },
+          "description": "Collection for organization-specific achievements. Path-based ownership with 'organizationId'.",
+          "params": [
+            {
+              "name": "organizationId",
+              "description": "The unique ID of the organization."
+            },
+            {
+              "name": "achievementId",
+              "description": "The unique ID of the achievement."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/organizations/{organizationId}/quests/{questId}",
+        "definition": {
+          "entityName": "Quest",
+          "schema": {
+            "$ref": "#/backend/entities/Quest"
+          },
+          "description": "Collection for organization-specific quests. Path-based ownership with 'organizationId'.",
+          "params": [
+            {
+              "name": "organizationId",
+              "description": "The unique ID of the organization."
+            },
+            {
+              "name": "questId",
+              "description": "The unique ID of the quest."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/organizations/{organizationId}/studyGroups/{studyGroupId}",
+        "definition": {
+          "entityName": "StudyGroup",
+          "schema": {
+            "$ref": "#/backend/entities/StudyGroup"
+          },
+          "description": "Collection for private study groups within an organization. Includes denormalized 'organizationId' and a 'members' map for authorization independence and QAPs.",
+          "params": [
+            {
+              "name": "organizationId",
+              "description": "The unique ID of the organization."
+            },
+            {
+              "name": "studyGroupId",
+              "description": "The unique ID of the study group."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/organizations/{organizationId}/studyGroups/{studyGroupId}/members/{membershipId}",
+        "definition": {
+          "entityName": "StudyGroupMembership",
+          "schema": {
+            "$ref": "#/backend/entities/StudyGroupMembership"
+          },
+          "description": "Subcollection for study group memberships, with 'learnerId' as 'membershipId'. Includes denormalized 'organizationId' and 'studyGroupOwnerId' for authorization independence.",
+          "params": [
+            {
+              "name": "organizationId",
+              "description": "The unique ID of the organization."
+            },
+            {
+              "name": "studyGroupId",
+              "description": "The unique ID of the study group."
+            },
+            {
+              "name": "membershipId",
+              "description": "The unique ID of the membership (matches learnerId)."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/organizations/{organizationId}/discussionThreads/{threadId}",
+        "definition": {
+          "entityName": "DiscussionThread",
+          "schema": {
+            "$ref": "#/backend/entities/DiscussionThread"
+          },
+          "description": "Collection for discussion threads within an organization. Includes denormalized 'organizationId', 'associatedCourseId', 'associatedSubjectId', 'associatedTopicId', 'courseTeacherIds', and 'courseLearnerIds' (if associated with a course) for authorization independence and QAPs.",
+          "params": [
+            {
+              "name": "organizationId",
+              "description": "The unique ID of the organization."
+            },
+            {
+              "name": "threadId",
+              "description": "The unique ID of the discussion thread."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/organizations/{organizationId}/discussionThreads/{threadId}/posts/{postId}",
+        "definition": {
+          "entityName": "DiscussionPost",
+          "schema": {
+            "$ref": "#/backend/entities/DiscussionPost"
+          },
+          "description": "Subcollection for posts within a discussion thread. Includes denormalized 'organizationId', 'threadCourseId', 'threadCourseTeacherIds', 'threadCourseLearnerIds', and 'threadAuthorId' for authorization independence and QAPs.",
+          "params": [
+            {
+              "name": "organizationId",
+              "description": "The unique ID of the organization."
+            },
+            {
+              "name": "threadId",
+              "description": "The unique ID of the discussion thread."
+            },
+            {
+              "name": "postId",
+              "description": "The unique ID of the discussion post."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/globalLeaderboardEntries/{entryId}",
+        "definition": {
+          "entityName": "LeaderboardEntry",
+          "schema": {
+            "$ref": "#/backend/entities/LeaderboardEntry"
+          },
+          "description": "Collection for global leaderboard entries (e.g., global XP). Adheres to structural segregation for QAPs. Includes denormalized 'learnerId', 'learnerOrganizationId', and 'learnerParentUserIds' for authorization independence.",
+          "params": [
+            {
+              "name": "entryId",
+              "description": "The unique ID of the leaderboard entry."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/virtualItems/{virtualItemId}",
+        "definition": {
+          "entityName": "VirtualItem",
+          "schema": {
+            "$ref": "#/backend/entities/VirtualItem"
+          },
+          "description": "Collection for globally available virtual items.",
+          "params": [
+            {
+              "name": "virtualItemId",
+              "description": "The unique ID of the virtual item."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/levels/{levelId}",
+        "definition": {
+          "entityName": "Level",
+          "schema": {
+            "$ref": "#/backend/entities/Level"
+          },
+          "description": "Collection for global experience levels.",
+          "params": [
+            {
+              "name": "levelId",
+              "description": "The unique ID of the level."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to be secure, scalable, and debuggable by strictly adhering to the core design principles and strategic mandates. The primary strategy for achieving **Authorization Independence** is extensive denormalization. This means that any authorization context, such as `organizationId`, `courseId`, `teacherIds`, `learnerIds`, or `parentUserIds`, is copied directly into every relevant document. This eliminates the need for `get()` calls in security rules to fetch parent documents or related user profiles to determine access rights, thereby supporting atomic operations and simplifying rule debugging.\n\n**Key Denormalization for Authorization Independence:**\n*   **Roles:** Instead of relying solely on a `role` field in the `User` document, explicit role collections (`/platformAdmins`, `/organizations/{orgId}/admins`, `/organizations/{orgId}/teachers`, `/organizations/{orgId}/parents`, `/organizations/{orgId}/learners`) are used. The existence of a document for a `userId` in these collections grants the respective role. This makes role-based access control explicit and easy to check with `exists()` in rules (DBAC principle).\n*   **Hierarchical Access:** For content structured hierarchically (Course -> Subject -> Topic -> Subtopic -> ContentItem), the `organizationId`, `courseId`, `courseTeacherIds`, and `courseLearnerIds` are denormalized into each child document. This allows a security rule on a `ContentItem` to directly check if `request.auth.uid` is a member or teacher of the associated course without traversing the hierarchy.\n*   **User-Specific Data:** Documents tracking user progress, achievements, or inventory (`UserContentProgress`, `UserAssignmentSubmission`, `UserQuizAttempt`, `UserAchievement`, etc.) denormalize the `learnerId`, the `learnerOrganizationId`, and `learnerParentUserIds`. If these items also relate to a piece of content (e.g., a `ContentItem`), then the `contentItemOrganizationId`, `contentItemCourseId`, and `contentItemCourseTeacherIds` are also denormalized. This ensures that the learner, their parents, or authorized teachers can access the data by checking fields directly within the document.\n*   **Collaborative Data:** For entities like `StudyGroup` and `DiscussionThread`, a `members` map or denormalized `courseTeacherIds`/`courseLearnerIds` array is included in the document, allowing direct authorization checks.\n\n**QAPs (Rules are not Filters) Implementation:**\n*   **Structural Segregation:** Collections are designed to have a homogeneous security posture. For example, specific leaderboard types (`globalXpLeaderboardEntries`, `courseXpLeaderboardEntries`) are separated into distinct collections, enabling `list` operations without security filters. Similarly, user roles are segregated into dedicated collections.\n*   **Denormalized Context for List Operations:** By embedding all necessary authorization context (e.g., `courseTeacherIds`, `courseLearnerIds`, `learnerParentUserIds`) into each document, security rules can evaluate access for `list` requests based on these intrinsic document fields. For instance, a teacher can `list` all `ContentItem` documents within a course they teach because each `ContentItem` document explicitly contains the `courseTeacherIds`, allowing the rule to check `request.auth.uid in resource.data.courseTeacherIds` for every document returned by the query. This prevents the need for `get()` calls or insecure client-side filtering after fetching data that the user shouldn't see.\n\nOverall, the design prioritizes security and maintainability through a clear, predictable structure and consistent application of denormalization for authorization contexts, ensuring robust and easily debuggable security rules."
+  }
+}
